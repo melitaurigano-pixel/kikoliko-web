@@ -103,14 +103,13 @@
       color: var(--purple);
     }
 
-    /* 1. უჩარჩოო პირველი ეკრანი: ანიმაცია პირდაპირ ფონზე -> ბოლო კადრზე რჩება ბუშტები + ლოგო */
+    /* 1. მთელ ეკრანზე ბუშტების ფონი + ზედ ჩამდნარი ვიდეო (ისრის და replay ღილაკის გარეშე) */
     .hero-stage {
       position: relative;
       min-height: calc(100svh - 72px);
       width: 100%;
-      padding: 20px 16px 64px;
+      padding: 20px 16px 32px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow: hidden;
@@ -129,42 +128,40 @@
     .stage-center {
       position: relative;
       z-index: 2;
-      width: min(920px, 95vw);
-      min-height: min(62svh, 520px);
+      width: min(960px, 96vw);
       display: grid;
       place-items: center;
+      pointer-events: none;
     }
 
     .intro-video {
       grid-area: 1 / 1;
       width: 100%;
-      max-height: 66svh;
+      max-height: 76svh;
       object-fit: contain;
       display: block;
       background: transparent;
       mix-blend-mode: multiply;
-      transition: opacity 0.7s ease, transform 0.7s ease;
+      -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 62%, rgba(0,0,0,0.45) 82%, transparent 100%);
+      mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 62%, rgba(0,0,0,0.45) 82%, transparent 100%);
+      transition: opacity 0.85s ease, transform 0.85s ease;
     }
     .intro-video.is-done {
       opacity: 0;
       transform: scale(0.97);
-      pointer-events: none;
     }
 
-    .end-logo {
+    .fallback-logo {
       grid-area: 1 / 1;
       width: min(340px, 72vw);
       height: auto;
       object-fit: contain;
       mix-blend-mode: multiply;
       opacity: 0;
-      transform: scale(0.94);
-      transition: opacity 0.7s ease, transform 0.7s ease;
-      pointer-events: none;
+      transition: opacity 0.7s ease;
     }
-    .end-logo.is-visible {
+    .fallback-logo.is-visible {
       opacity: 1;
-      transform: scale(1);
       animation: floatLogo 5s ease-in-out infinite;
     }
 
@@ -173,67 +170,10 @@
       50% { transform: translateY(-9px) scale(1.015); }
     }
 
-    .replay-btn {
-      position: relative;
-      z-index: 3;
-      margin-top: 10px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.85);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.35s ease, color 0.2s ease;
-    }
-    .replay-btn.is-visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .replay-btn:hover { color: var(--purple); }
-
-    .scroll-down-btn {
-      position: relative;
-      z-index: 3;
-      margin-top: 14px;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: #fff;
-      border: 1.5px solid var(--line);
-      color: var(--purple);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      box-shadow: 0 10px 26px rgba(30, 22, 43, 0.1);
-      animation: bounceArrow 2.2s infinite;
-      transition: background 0.2s, color 0.2s;
-    }
-    .scroll-down-btn:hover {
-      background: var(--purple);
-      color: #fff;
-    }
-    .scroll-down-btn svg {
-      width: 22px;
-      height: 22px;
-      stroke: currentColor;
-      stroke-width: 2.4;
-      fill: none;
-    }
-    @keyframes bounceArrow {
-      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-      40% { transform: translateY(-8px); }
-      60% { transform: translateY(-4px); }
-    }
-
     .wrap {
       max-width: 1160px;
       margin: 0 auto;
-      padding: 24px 20px 80px;
+      padding: 28px 20px 80px;
     }
 
     .section-head { margin-bottom: 22px; }
@@ -378,8 +318,7 @@
       header { padding: 10px 16px; }
       .header-logo { height: 42px; max-width: 130px; }
       nav a.nav-item { display: none; }
-      .stage-center { min-height: 52svh; }
-      .intro-video { max-height: 56svh; }
+      .intro-video { max-height: 62svh; }
     }
   </style>
 </head>
@@ -404,22 +343,14 @@
       <video
         id="introVideo"
         class="intro-video"
-        src="./intro.mp4?v=3"
+        src="./intro.mp4?v=4"
         autoplay
         muted
         playsinline
         preload="auto"
       ></video>
-      <img id="endLogo" class="end-logo" src="./logo.png_20261225_072656_0000.svg" alt="Kikoliko" />
+      <img id="fallbackLogo" class="fallback-logo" src="./logo.png_20261225_072656_0000.svg" alt="Kikoliko" />
     </div>
-
-    <button id="replayBtn" type="button" class="replay-btn">ანიმაციის გამეორება</button>
-
-    <a href="#main-content" class="scroll-down-btn" aria-label="ქვემოთ ჩასვლა">
-      <svg viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0l-6-6m6 6l6-6" />
-      </svg>
-    </a>
   </section>
 
   <main id="main-content" class="wrap">
@@ -507,30 +438,21 @@
   <script>
     (function initHeroVideo() {
       const video = document.getElementById("introVideo");
-      const endLogo = document.getElementById("endLogo");
-      const replayBtn = document.getElementById("replayBtn");
+      const fallbackLogo = document.getElementById("fallbackLogo");
 
-      function showEndState() {
+      function hideVideoOnly() {
         video.classList.add("is-done");
-        endLogo.classList.add("is-visible");
-        replayBtn.classList.add("is-visible");
+      }
+      function showFallback() {
+        video.classList.add("is-done");
+        fallbackLogo.classList.add("is-visible");
       }
 
-      function playIntro() {
-        endLogo.classList.remove("is-visible");
-        replayBtn.classList.remove("is-visible");
-        video.classList.remove("is-done");
-        video.currentTime = 0;
-        video.play().catch(showEndState);
-      }
-
-      video.addEventListener("ended", showEndState);
-      video.addEventListener("error", showEndState);
-      replayBtn.addEventListener("click", playIntro);
-
+      video.addEventListener("ended", hideVideoOnly);
+      video.addEventListener("error", showFallback);
       video.play().catch(() => {});
       setTimeout(() => {
-        if (video.readyState === 0) showEndState();
+        if (video.readyState === 0) showFallback();
       }, 3500);
     })();
 
@@ -549,16 +471,16 @@
       window.addEventListener("resize", resize);
       resize();
 
-      const count = window.innerWidth < 700 ? 34 : 58;
+      const count = window.innerWidth < 700 ? 38 : 64;
       for (let i = 0; i < count; i++) {
         bubbles.push({
           x: Math.random() * w,
           y: Math.random() * h,
-          r: 6 + Math.random() * 20,
+          r: 6 + Math.random() * 22,
           vx: (Math.random() - 0.5) * 0.9,
           vy: -0.3 - Math.random() * 0.85,
           color: colors[i % colors.length],
-          alpha: 0.3 + Math.random() * 0.55,
+          alpha: 0.28 + Math.random() * 0.55,
           pulse: Math.random() * Math.PI * 2
         });
       }
