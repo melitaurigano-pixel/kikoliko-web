@@ -1,19 +1,20 @@
+
 <!doctype html>
 <html lang="ka">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kikoliko — მასკოტები, კოსტიუმები და 1-in-1 წარმოება</title>
-  <link id="favicon" rel="icon" type="image/png" href="./logo.png" />
+  <link id="favicon" rel="icon" type="image/svg+xml" href="./logo.png_20261225_072656_0000.svg" />
   <style>
     :root {
       --bg: #f6f3ec;
       --ink: #171715;
-      --accent: #e5532c;
-      --accent-2: #1f4d3a;
+      --accent: #6b21a8;
+      --accent-2: #ea580c;
       --card: #ffffff;
       --line: #dcd6ca;
-      --soft: #efe9dc;
+      --soft: #f3e8ff;
     }
     * { box-sizing: border-box; }
     body {
@@ -47,12 +48,13 @@
       min-width: 0;
     }
     .brand-logo {
-      height: 54px;
+      height: 58px;
       width: auto;
       max-width: 190px;
       object-fit: contain;
       display: block;
       flex-shrink: 0;
+      mix-blend-mode: multiply;
     }
     .brand-name {
       font-size: 20px;
@@ -212,7 +214,7 @@
 
     @media (max-width: 760px) {
       nav .nav-link { display: none; }
-      .brand-logo { height: 46px; max-width: 140px; }
+      .brand-logo { height: 48px; max-width: 140px; }
       .brand-name { font-size: 17px; }
       .hero { min-height: 360px; }
     }
@@ -221,7 +223,7 @@
 <body>
   <header>
     <a class="brand-lockup" href="#">
-      <img id="headerLogo" class="brand-logo" src="./logo.png" alt="Kikoliko" />
+      <img id="headerLogo" class="brand-logo" src="./logo.png_20261225_072656_0000.svg" alt="Kikoliko" />
       <span class="brand-name">KIKOLIKO</span>
     </a>
     <nav>
@@ -318,62 +320,16 @@
   </main>
 
   <script>
-    const LOGO_CANDIDATES = ["./logo.png", "./assets/logo.png", "./Logo.png", "./assets/Logo.png"];
+    const LOGO_CANDIDATES = [
+      "./logo.png_20261225_072656_0000.svg",
+      "./logo.svg",
+      "./logo.png"
+    ];
     let logoTry = 0;
-
-    function applyPalette(accentHex, accent2Hex, softHex, bgHex) {
-      const root = document.documentElement.style;
-      root.setProperty("--accent", accentHex);
-      root.setProperty("--accent-2", accent2Hex);
-      root.setProperty("--soft", softHex);
-      if (bgHex) root.setProperty("--bg", bgHex);
-    }
-
-    function extractLogoPalette(imgEl) {
-      try {
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-        canvas.width = 64;
-        canvas.height = 64;
-        ctx.drawImage(imgEl, 0, 0, 64, 64);
-        const data = ctx.getImageData(0, 0, 64, 64).data;
-        const buckets = new Map();
-
-        for (let i = 0; i < data.length; i += 16) {
-          const a = data[i + 3];
-          if (a < 120) continue;
-          const r = data[i], g = data[i + 1], b = data[i + 2];
-          const max = Math.max(r, g, b), min = Math.min(r, g, b);
-          const sat = max === 0 ? 0 : (max - min) / max;
-          if (max > 242 && sat < 0.08) continue;
-          if (max < 25) continue;
-          const key = `${Math.round(r / 32) * 32},${Math.round(g / 32) * 32},${Math.round(b / 32) * 32}`;
-          const prev = buckets.get(key) || { count: 0, r: 0, g: 0, b: 0 };
-          prev.count += 1 + sat * 3;
-          prev.r += r; prev.g += g; prev.b += b;
-          buckets.set(key, prev);
-        }
-
-        const top = [...buckets.values()]
-          .sort((a, b) => b.count - a.count)
-          .slice(0, 2)
-          .map((x) => `rgb(${Math.round(x.r / (x.count || 1))}, ${Math.round(x.g / (x.count || 1))}, ${Math.round(x.b / (x.count || 1))})`);
-
-        if (top.length >= 2) {
-          applyPalette(
-            top[0],
-            top[1],
-            `color-mix(in srgb, ${top[0]} 14%, #ffffff 86%)`,
-            `color-mix(in srgb, ${top[0]} 4%, #f7f5f0 96%)`
-          );
-        }
-      } catch {}
-    }
 
     const headerLogo = document.getElementById("headerLogo");
     headerLogo.addEventListener("load", () => {
       document.getElementById("favicon").href = headerLogo.currentSrc || headerLogo.src;
-      extractLogoPalette(headerLogo);
     });
     headerLogo.addEventListener("error", () => {
       logoTry += 1;
