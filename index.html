@@ -8,6 +8,7 @@
   <style>
     :root {
       --bg: #fdfbf7;
+      --hero-bg: #ffffff;
       --surface: #ffffff;
       --ink: #1e162b;
       --muted: #645c70;
@@ -39,7 +40,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 10px 24px;
-      background: rgba(253, 251, 247, 0.88);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
@@ -103,17 +104,18 @@
       color: var(--purple);
     }
 
-    /* 1. მთელ ეკრანზე ბუშტების ფონი + ზედ ჩამდნარი ვიდეო (ისრის და replay ღილაკის გარეშე) */
+    /* 1. სუფთა თეთრი პირველი ზონა — მხოლოდ ანიმაცია თავიდან, ბუშტები და სმაილიკები ამოყრისას ჩნდება */
     .hero-stage {
       position: relative;
       min-height: calc(100svh - 72px);
       width: 100%;
-      padding: 20px 16px 32px;
+      padding: 12px 16px 28px;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      background: var(--bg);
+      background: var(--hero-bg);
+      touch-action: none;
     }
 
     #bubbleCanvas {
@@ -122,13 +124,60 @@
       width: 100%;
       height: 100%;
       z-index: 1;
-      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      cursor: grab;
+    }
+    #bubbleCanvas:active { cursor: grabbing; }
+    .hero-stage.bubbles-active #bubbleCanvas { opacity: 1; }
+
+    /* ამოღებული გოგო და ბიჭი სმაილიკ-მასკოტები */
+    .mascot-pop {
+      position: absolute;
+      z-index: 3;
+      width: clamp(72px, 13vw, 118px);
+      height: auto;
+      opacity: 0;
+      transform: translateY(42px) scale(0.65) rotate(-6deg);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      filter: drop-shadow(0 12px 22px rgba(107, 33, 168, 0.18));
+    }
+    .mascot-pop:active { cursor: grabbing; }
+    .mascot-boy {
+      left: clamp(14px, 7vw, 110px);
+      bottom: clamp(22px, 8vh, 84px);
+    }
+    .mascot-girl {
+      right: clamp(14px, 7vw, 110px);
+      bottom: clamp(32px, 11vh, 108px);
+      transform: translateY(42px) scale(0.65) rotate(6deg);
+    }
+    .hero-stage.bubbles-active .mascot-boy {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(-4deg);
+      animation: bobBoy 4.2s ease-in-out 0.7s infinite;
+    }
+    .hero-stage.bubbles-active .mascot-girl {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(4deg);
+      animation: bobGirl 4.6s ease-in-out 0.9s infinite;
+    }
+    @keyframes bobBoy {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    @keyframes bobGirl {
+      0%, 100% { transform: translateY(0) rotate(4deg); }
+      50% { transform: translateY(-12px) rotate(-2deg); }
     }
 
     .stage-center {
       position: relative;
       z-index: 2;
-      width: min(960px, 96vw);
+      width: min(980px, 98vw);
       display: grid;
       place-items: center;
       pointer-events: none;
@@ -137,14 +186,11 @@
     .intro-video {
       grid-area: 1 / 1;
       width: 100%;
-      max-height: 76svh;
+      max-height: 78svh;
       object-fit: contain;
       display: block;
-      background: transparent;
-      mix-blend-mode: multiply;
-      -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 62%, rgba(0,0,0,0.45) 82%, transparent 100%);
-      mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 62%, rgba(0,0,0,0.45) 82%, transparent 100%);
-      transition: opacity 0.85s ease, transform 0.85s ease;
+      background: #ffffff;
+      transition: opacity 0.75s ease, transform 0.75s ease;
     }
     .intro-video.is-done {
       opacity: 0;
@@ -156,24 +202,17 @@
       width: min(340px, 72vw);
       height: auto;
       object-fit: contain;
-      mix-blend-mode: multiply;
       opacity: 0;
       transition: opacity 0.7s ease;
     }
     .fallback-logo.is-visible {
       opacity: 1;
-      animation: floatLogo 5s ease-in-out infinite;
-    }
-
-    @keyframes floatLogo {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-9px) scale(1.015); }
     }
 
     .wrap {
       max-width: 1160px;
       margin: 0 auto;
-      padding: 28px 20px 80px;
+      padding: 32px 20px 80px;
     }
 
     .section-head { margin-bottom: 22px; }
@@ -318,7 +357,7 @@
       header { padding: 10px 16px; }
       .header-logo { height: 42px; max-width: 130px; }
       nav a.nav-item { display: none; }
-      .intro-video { max-height: 62svh; }
+      .intro-video { max-height: 60svh; }
     }
   </style>
 </head>
@@ -339,11 +378,39 @@
   <section id="top" class="hero-stage">
     <canvas id="bubbleCanvas"></canvas>
 
+    <!-- ბიჭი სმაილიკ-მასკოტი (გადათრევადი თაჩით/მაუსით) -->
+    <svg id="mascotBoy" class="mascot-pop mascot-boy" viewBox="0 0 120 130" aria-label="ბიჭი მასკოტი">
+      <path d="M36 104 L32 122 M84 104 L88 122" stroke="#6b21a8" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="60" cy="64" r="42" fill="#7e22ce"/>
+      <circle cx="45" cy="57" r="9" fill="#fff"/>
+      <circle cx="75" cy="57" r="9" fill="#fff"/>
+      <circle cx="46" cy="58" r="4.5" fill="#1e162b"/>
+      <circle cx="74" cy="58" r="4.5" fill="#1e162b"/>
+      <path d="M44 76 Q60 90 76 76" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M52 22 Q60 8 72 18" stroke="#f97316" stroke-width="6" fill="none" stroke-linecap="round"/>
+    </svg>
+
+    <!-- გოგო სმაილიკ-მასკოტი (გადათრევადი თაჩით/მაუსით) -->
+    <svg id="mascotGirl" class="mascot-pop mascot-girl" viewBox="0 0 120 130" aria-label="გოგო მასკოტი">
+      <path d="M38 104 L34 122 M82 104 L86 122" stroke="#6b21a8" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="60" cy="66" r="40" fill="#9333ea"/>
+      <circle cx="46" cy="59" r="8.5" fill="#fff"/>
+      <circle cx="74" cy="59" r="8.5" fill="#fff"/>
+      <circle cx="47" cy="60" r="4.2" fill="#1e162b"/>
+      <circle cx="73" cy="60" r="4.2" fill="#1e162b"/>
+      <circle cx="36" cy="71" r="5" fill="#fb7185" opacity="0.75"/>
+      <circle cx="84" cy="71" r="5" fill="#fb7185" opacity="0.75"/>
+      <path d="M47 77 Q60 89 73 77" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M84 26 L102 18 L96 36 Z" fill="#f97316"/>
+      <path d="M84 26 L68 16 L74 34 Z" fill="#fb7185"/>
+      <circle cx="84" cy="26" r="5" fill="#facc15"/>
+    </svg>
+
     <div class="stage-center">
       <video
         id="introVideo"
         class="intro-video"
-        src="./intro.mp4?v=4"
+        src="./intro.mp4?v=5"
         autoplay
         muted
         playsinline
@@ -436,32 +503,55 @@
   </main>
 
   <script>
-    (function initHeroVideo() {
+    (function initHeroScene() {
+      const stage = document.getElementById("top");
       const video = document.getElementById("introVideo");
       const fallbackLogo = document.getElementById("fallbackLogo");
+      let revealed = false;
 
-      function hideVideoOnly() {
-        video.classList.add("is-done");
+      function revealBubblesAndMascots() {
+        if (revealed) return;
+        revealed = true;
+        stage.classList.add("bubbles-active");
       }
-      function showFallback() {
+
+      function onVideoEnded() {
+        video.classList.add("is-done");
+        revealBubblesAndMascots();
+      }
+
+      function onVideoError() {
         video.classList.add("is-done");
         fallbackLogo.classList.add("is-visible");
+        revealBubblesAndMascots();
       }
 
-      video.addEventListener("ended", hideVideoOnly);
-      video.addEventListener("error", showFallback);
+      video.addEventListener("timeupdate", () => {
+        if (video.duration && video.currentTime >= Math.min(4.2, video.duration * 0.55)) {
+          revealBubblesAndMascots();
+        }
+      });
+      video.addEventListener("ended", onVideoEnded);
+      video.addEventListener("error", onVideoError);
       video.play().catch(() => {});
+
       setTimeout(() => {
-        if (video.readyState === 0) showFallback();
-      }, 3500);
+        if (video.readyState === 0) {
+          onVideoError();
+        } else {
+          revealBubblesAndMascots();
+        }
+      }, 4800);
     })();
 
+    // ინტერაქტიული ბუშტები — თაჩით/მაუსით გადაადგილება
     (function initBubbles() {
       const canvas = document.getElementById("bubbleCanvas");
       const ctx = canvas.getContext("2d");
       const colors = ["#6b21a8", "#8b3dff", "#f97316", "#fb7185", "#facc15"];
       let w = 0, h = 0;
-      const pointer = { x: -9999, y: -9999 };
+      let activeBubble = null;
+      const pointer = { x: -9999, y: -9999, down: false };
       const bubbles = [];
 
       function resize() {
@@ -471,61 +561,78 @@
       window.addEventListener("resize", resize);
       resize();
 
-      const count = window.innerWidth < 700 ? 38 : 64;
+      const count = window.innerWidth < 700 ? 34 : 58;
       for (let i = 0; i < count; i++) {
         bubbles.push({
           x: Math.random() * w,
           y: Math.random() * h,
-          r: 6 + Math.random() * 22,
-          vx: (Math.random() - 0.5) * 0.9,
-          vy: -0.3 - Math.random() * 0.85,
+          r: 8 + Math.random() * 22,
+          vx: (Math.random() - 0.5) * 0.85,
+          vy: -0.25 - Math.random() * 0.75,
           color: colors[i % colors.length],
-          alpha: 0.28 + Math.random() * 0.55,
+          alpha: 0.28 + Math.random() * 0.52,
           pulse: Math.random() * Math.PI * 2
         });
       }
 
-      window.addEventListener("pointermove", (e) => {
+      function getPos(e) {
         const rect = canvas.getBoundingClientRect();
-        pointer.x = e.clientX - rect.left;
-        pointer.y = e.clientY - rect.top;
-      });
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
       canvas.addEventListener("pointerdown", (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const cx = e.clientX - rect.left;
-        const cy = e.clientY - rect.top;
-        bubbles.forEach((b) => {
-          const dx = b.x - cx;
-          const dy = b.y - cy;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 150 && dist > 0) {
-            b.vx += (dx / dist) * 5.5;
-            b.vy += (dy / dist) * 5.5;
-          }
-        });
+        const p = getPos(e);
+        pointer.x = p.x;
+        pointer.y = p.y;
+        pointer.down = true;
+        activeBubble = bubbles.find((b) => Math.hypot(b.x - p.x, b.y - p.y) <= b.r + 18) || null;
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        const p = getPos(e);
+        const dx = p.x - pointer.x;
+        const dy = p.y - pointer.y;
+        pointer.x = p.x;
+        pointer.y = p.y;
+
+        if (pointer.down && activeBubble) {
+          activeBubble.x = p.x;
+          activeBubble.y = p.y;
+          activeBubble.vx = dx * 0.45;
+          activeBubble.vy = dy * 0.45;
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        pointer.down = false;
+        activeBubble = null;
       });
 
       function tick() {
         ctx.clearRect(0, 0, w, h);
         for (const b of bubbles) {
           b.pulse += 0.03;
-          const dx = b.x - pointer.x;
-          const dy = b.y - pointer.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 115 && dist > 0) {
-            b.vx += (dx / dist) * 0.35;
-            b.vy += (dy / dist) * 0.35;
+          if (b !== activeBubble) {
+            const dx = b.x - pointer.x;
+            const dy = b.y - pointer.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 110 && dist > 0) {
+              b.vx += (dx / dist) * 0.32;
+              b.vy += (dy / dist) * 0.32;
+            }
+            b.vx *= 0.985;
+            b.vy = b.vy * 0.985 - 0.006;
+            b.x += b.vx;
+            b.y += b.vy;
           }
-          b.vx *= 0.985;
-          b.vy = b.vy * 0.985 - 0.008;
-          b.x += b.vx;
-          b.y += b.vy;
-          if (b.y < -30) { b.y = h + 30; b.x = Math.random() * w; }
-          if (b.x < -30) b.x = w + 30;
-          if (b.x > w + 30) b.x = -30;
 
+          if (b.y < -35) { b.y = h + 35; b.x = Math.random() * w; }
+          if (b.x < -35) b.x = w + 35;
+          if (b.x > w + 35) b.x = -35;
+
+          const radius = Math.max(4, b.r + Math.sin(b.pulse) * 2.2);
           ctx.beginPath();
-          ctx.arc(b.x, b.y, Math.max(3, b.r + Math.sin(b.pulse) * 2.2), 0, Math.PI * 2);
+          ctx.arc(b.x, b.y, radius, 0, Math.PI * 2);
           ctx.fillStyle = b.color;
           ctx.globalAlpha = b.alpha;
           ctx.fill();
@@ -534,6 +641,40 @@
         requestAnimationFrame(tick);
       }
       tick();
+    })();
+
+    // გოგო და ბიჭი სმაილიკების გადათრევა თაჩით/მაუსით
+    (function makeMascotsDraggable() {
+      const stage = document.getElementById("top");
+      ["mascotBoy", "mascotGirl"].forEach((id) => {
+        const el = document.getElementById(id);
+        let dragging = false;
+        let offsetX = 0, offsetY = 0;
+
+        el.addEventListener("pointerdown", (e) => {
+          dragging = true;
+          el.style.animation = "none";
+          const rect = el.getBoundingClientRect();
+          offsetX = e.clientX - rect.left;
+          offsetY = e.clientY - rect.top;
+          el.setPointerCapture(e.pointerId);
+        });
+
+        el.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          const sRect = stage.getBoundingClientRect();
+          const left = e.clientX - sRect.left - offsetX;
+          const top = e.clientY - sRect.top - offsetY;
+          el.style.left = `${left}px`;
+          el.style.top = `${top}px`;
+          el.style.right = "auto";
+          el.style.bottom = "auto";
+        });
+
+        el.addEventListener("pointerup", () => {
+          dragging = false;
+        });
+      });
     })();
 
     const CLIENTS = [
