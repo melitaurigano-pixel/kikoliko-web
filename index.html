@@ -31,7 +31,6 @@
       overflow-x: hidden;
     }
 
-    /* ზედა მინიმალისტური ჰედერი (მხოლოდ ლოგო, შავი ტექსტის გარეშე) */
     header {
       position: fixed;
       top: 0;
@@ -42,11 +41,10 @@
       justify-content: space-between;
       align-items: center;
       padding: 12px 24px;
-      background: rgba(253, 251, 247, 0.82);
+      background: rgba(253, 251, 247, 0.85);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
-      transition: transform 0.35s ease, opacity 0.35s ease;
     }
     .brand-link {
       display: inline-flex;
@@ -105,10 +103,9 @@
     .btn-outline:hover {
       border-color: var(--purple);
       color: var(--purple);
-      box-shadow: 0 8px 20px -10px rgba(107, 33, 168, 0.35);
     }
 
-    /* 1. პირველი გახსნის სრული ეკრანი — დიდი ლოგო + მოძრავი ბუშტები + ქვედა ისარი */
+    /* 1. პირველი ეკრანი — ვიდეო ინტრო + ავტომატური დაზღვევა (ბუშტები/ლოგო) */
     .splash-hero {
       position: relative;
       min-height: 100svh;
@@ -117,14 +114,33 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 96px 20px 64px;
+      padding: 88px 16px 72px;
       overflow: hidden;
-      background:
-        radial-gradient(circle at 20% 25%, rgba(249, 115, 22, 0.08), transparent 45%),
-        radial-gradient(circle at 80% 30%, rgba(107, 33, 168, 0.09), transparent 48%),
-        radial-gradient(circle at 50% 80%, rgba(251, 113, 133, 0.08), transparent 50%),
-        var(--bg);
+      background: var(--bg);
     }
+
+    .intro-video {
+      position: relative;
+      z-index: 2;
+      width: min(920px, 94vw);
+      max-height: 76svh;
+      border-radius: 26px;
+      object-fit: cover;
+      display: block;
+      box-shadow: 0 24px 60px -18px rgba(30, 22, 43, 0.22);
+      background: var(--bg);
+    }
+
+    .fallback-layer {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+    .splash-hero.is-fallback .intro-video { display: none; }
+    .splash-hero.is-fallback .fallback-layer { display: flex; }
 
     #bubbleCanvas {
       position: absolute;
@@ -134,18 +150,12 @@
       z-index: 1;
       cursor: pointer;
     }
-
     .logo-stage {
       position: relative;
       z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
       pointer-events: none;
       animation: floatLogo 5s ease-in-out infinite;
     }
-
     .hero-big-logo {
       width: min(360px, 76vw);
       height: auto;
@@ -153,23 +163,20 @@
       object-fit: contain;
       display: block;
       mix-blend-mode: multiply;
-      filter: drop-shadow(0 18px 34px rgba(107, 33, 168, 0.12));
     }
-
     @keyframes floatLogo {
       0%, 100% { transform: translateY(0px) scale(1); }
       50% { transform: translateY(-10px) scale(1.015); }
     }
 
-    /* ქვემოთ მიმართული ანიმირებული ისარი */
     .scroll-down-btn {
       position: absolute;
-      bottom: 28px;
+      bottom: 22px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 3;
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       background: #fff;
       border: 1.5px solid var(--line);
@@ -178,14 +185,8 @@
       align-items: center;
       justify-content: center;
       text-decoration: none;
-      box-shadow: 0 12px 30px rgba(30, 22, 43, 0.08);
+      box-shadow: 0 12px 30px rgba(30, 22, 43, 0.12);
       animation: bounceArrow 2.2s infinite;
-      transition: background 0.25s, color 0.25s, border-color 0.25s;
-    }
-    .scroll-down-btn:hover {
-      background: var(--purple);
-      color: #fff;
-      border-color: var(--purple);
     }
     .scroll-down-btn svg {
       width: 24px;
@@ -194,23 +195,19 @@
       stroke-width: 2.4;
       fill: none;
     }
-
     @keyframes bounceArrow {
       0%, 20%, 50%, 80%, 100% { transform: translate(-50%, 0); }
       40% { transform: translate(-50%, -10px); }
       60% { transform: translate(-50%, -5px); }
     }
 
-    /* მთავარი კონტეინერი */
     .wrap {
       max-width: 1160px;
       margin: 0 auto;
       padding: 40px 20px 80px;
     }
 
-    .section-head {
-      margin-bottom: 22px;
-    }
+    .section-head { margin-bottom: 22px; }
     .section-kicker {
       display: inline-block;
       font-size: 12px;
@@ -229,7 +226,6 @@
       letter-spacing: -0.02em;
     }
 
-    /* B2B მორბენალი სტრიქონი */
     .marquee-box {
       overflow: hidden;
       background: var(--surface);
@@ -268,7 +264,6 @@
       to { transform: translateX(-50%); }
     }
 
-    /* ბარათები და ბადეები */
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 22px; }
 
@@ -296,7 +291,6 @@
       margin-bottom: 10px;
     }
 
-    /* მაღაზიის ტაბები */
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
     .tab {
       padding: 9px 16px;
@@ -355,16 +349,15 @@
       header { padding: 10px 16px; }
       .header-logo { height: 44px; max-width: 135px; }
       nav a.nav-item { display: none; }
-      .hero-big-logo { width: min(290px, 78vw); }
+      .intro-video { width: 96vw; max-height: 62svh; border-radius: 20px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- მინიმალისტური ჰედერი მხოლოდ ლოგოთი (შავი ტექსტის გარეშე) -->
   <header>
     <a class="brand-link" href="#top" aria-label="Kikoliko">
-      <img id="headerLogo" class="header-logo" src="./logo.png_20261225_072656_0000.svg" alt="Kikoliko" />
+      <img class="header-logo" src="./logo.png_20261225_072656_0000.svg" alt="Kikoliko" />
     </a>
     <nav>
       <a class="nav-item" href="#process">1-in-1</a>
@@ -374,12 +367,22 @@
     </nav>
   </header>
 
-  <!-- 1. პირველი ეკრანი: დიდი ლოგო + ბუშტების ანიმაცია + ქვემოთ ისარი -->
   <section id="top" class="splash-hero">
-    <canvas id="bubbleCanvas"></canvas>
+    <video
+      id="introVideo"
+      class="intro-video"
+      src="./intro.mp4?v=1"
+      autoplay
+      muted
+      playsinline
+      preload="auto"
+    ></video>
 
-    <div class="logo-stage">
-      <img id="heroLogo" class="hero-big-logo" src="./logo.png_20261225_072656_0000.svg" alt="Kikoliko" />
+    <div class="fallback-layer" aria-hidden="true">
+      <canvas id="bubbleCanvas"></canvas>
+      <div class="logo-stage">
+        <img class="hero-big-logo" src="./logo.png_20261225_072656_0000.svg" alt="Kikoliko" />
+      </div>
     </div>
 
     <a href="#main-content" class="scroll-down-btn" aria-label="ქვემოთ ჩასვლა">
@@ -389,10 +392,7 @@
     </a>
   </section>
 
-  <!-- დანარჩენი სექციები -->
   <main id="main-content" class="wrap">
-
-    <!-- B2B ბრენდების მორბენალი სტრიქონი -->
     <section class="marquee-box" id="clients">
       <div class="marquee-track" id="marqueeTrack"></div>
       <p id="clientDetail" style="margin:12px 22px 0;font-size:14px;color:var(--muted);">
@@ -400,7 +400,6 @@
       </p>
     </section>
 
-    <!-- 1-in-1 / ბრენდბუქი / ნულიდან -->
     <section id="process" style="margin-bottom:56px;">
       <div class="section-head">
         <span class="section-kicker">წარმოების ფორმულა</span>
@@ -425,7 +424,6 @@
       </div>
     </section>
 
-    <!-- მაღაზია -->
     <section id="shop" style="margin-bottom:56px;">
       <div class="section-head">
         <span class="section-kicker">კატალოგი</span>
@@ -435,7 +433,6 @@
       <div class="grid-3" id="shopGrid"></div>
     </section>
 
-    <!-- გალერეა -->
     <section id="gallery" style="margin-bottom:56px;">
       <div class="section-head">
         <span class="section-kicker">ნამუშევრები</span>
@@ -444,7 +441,6 @@
       <div class="grid-3" id="galleryGrid"></div>
     </section>
 
-    <!-- ოფერის ფორმა + ზარის მოთხოვნა -->
     <section id="quote" class="grid-2">
       <form class="card" id="rfqForm">
         <span class="section-kicker">B2B / ინდივიდუალური</span>
@@ -476,15 +472,32 @@
         <div class="notice" id="callNotice"></div>
       </form>
     </section>
-
   </main>
 
   <script>
-    const LOGO_SRC = "./logo.png_20261225_072656_0000.svg";
+    (function initHeroVideo() {
+      const hero = document.querySelector(".splash-hero");
+      const video = document.getElementById("introVideo");
+      let fallbackStarted = false;
 
-    // ფერადი მოძრავი ბუშტების ანიმაცია პირველ ეკრანზე (ლოგოს ფერებით)
-    (function initBubbles() {
+      function startFallback() {
+        if (fallbackStarted) return;
+        fallbackStarted = true;
+        hero.classList.add("is-fallback");
+        initBubbles();
+      }
+
+      video.addEventListener("error", startFallback);
+      video.play().catch(() => {});
+      setTimeout(() => {
+        if (video.readyState === 0) startFallback();
+      }, 3500);
+    })();
+
+    function initBubbles() {
       const canvas = document.getElementById("bubbleCanvas");
+      if (!canvas || canvas.dataset.ready) return;
+      canvas.dataset.ready = "1";
       const ctx = canvas.getContext("2d");
       const colors = ["#6b21a8", "#8b3dff", "#f97316", "#fb7185", "#facc15"];
       let w = 0, h = 0;
@@ -521,20 +534,6 @@
         pointer.x = -9999;
         pointer.y = -9999;
       });
-      canvas.addEventListener("pointerdown", (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const cx = e.clientX - rect.left;
-        const cy = e.clientY - rect.top;
-        bubbles.forEach((b) => {
-          const dx = b.x - cx;
-          const dy = b.y - cy;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 140 && dist > 0) {
-            b.vx += (dx / dist) * 5;
-            b.vy += (dy / dist) * 5;
-          }
-        });
-      });
 
       function tick() {
         ctx.clearRect(0, 0, w, h);
@@ -547,19 +546,16 @@
             b.vx += (dx / dist) * 0.35;
             b.vy += (dy / dist) * 0.35;
           }
-
           b.vx *= 0.985;
           b.vy = b.vy * 0.985 - 0.008;
           b.x += b.vx;
           b.y += b.vy;
-
           if (b.y < -30) { b.y = h + 30; b.x = Math.random() * w; }
           if (b.x < -30) b.x = w + 30;
           if (b.x > w + 30) b.x = -30;
 
-          const radius = Math.max(3, b.r + Math.sin(b.pulse) * 2.2);
           ctx.beginPath();
-          ctx.arc(b.x, b.y, radius, 0, Math.PI * 2);
+          ctx.arc(b.x, b.y, Math.max(3, b.r + Math.sin(b.pulse) * 2.2), 0, Math.PI * 2);
           ctx.fillStyle = b.color;
           ctx.globalAlpha = b.alpha;
           ctx.fill();
@@ -568,9 +564,8 @@
         requestAnimationFrame(tick);
       }
       tick();
-    })();
+    }
 
-    // ბრენდების მორბენალი სტრიქონი
     const CLIENTS = [
       { name: "Brand Nova", delivered: "2 მასკოტი + ანიმატორის ფეხსაცმელი" },
       { name: "StageLab", delivered: "სცენური დეკორი + რეკვიზიტის პაკეტი" },
@@ -591,7 +586,6 @@
       track.appendChild(btn);
     });
 
-    // მაღაზია
     const PRODUCTS = [
       { id: 1, cat: "costumes", name: "ბრენდ-მასკოტი (ინდივიდუალური)", price: 3200, bulk: false },
       { id: 2, cat: "shoes", name: "ანიმატორის ფეხსაცმელი (წყვილი)", price: 450, bulk: false },
@@ -644,7 +638,6 @@
       ta.value = `${name} — რაოდენობა: ${qty}\n` + ta.value;
     }
 
-    // გალერეა
     const galleryGrid = document.getElementById("galleryGrid");
     [
       ["სახელოსნოს ნიმუში #1", "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80"],
@@ -657,7 +650,6 @@
       galleryGrid.appendChild(d);
     });
 
-    // ფორმები
     document.getElementById("rfqForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const n = document.getElementById("rfqNotice");
