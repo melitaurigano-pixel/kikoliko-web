@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kikoliko Bubble Catch — მინი-თამაში</title>
+  <title>Kikoliko — Duo Bubble Catch</title>
   <link rel="icon" type="image/svg+xml" href="./logo.png_20261225_072656_0000.svg" />
   <style>
     :root {
@@ -11,9 +11,9 @@
       --surface: #ffffff;
       --ink: #1e162b;
       --muted: #645c70;
-      --purple: #6b21a8;
+      --purple: #5b218a;
       --orange: #f97316;
-      --line: rgba(107, 33, 168, 0.14);
+      --line: rgba(91, 33, 138, 0.14);
     }
     * { box-sizing: border-box; }
     body {
@@ -21,20 +21,20 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
+      min-height: 100svh;
       display: grid;
       place-items: center;
-      min-height: 100svh;
-      padding: 16px;
+      padding: 14px;
     }
-    .game-shell {
-      width: min(780px, 100%);
+    .shell {
+      width: min(860px, 100%);
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 24px;
+      border-radius: 26px;
       padding: 18px;
-      box-shadow: 0 20px 50px -24px rgba(30, 22, 43, 0.22);
+      box-shadow: 0 24px 60px -28px rgba(30, 22, 43, 0.22);
     }
-    .hud {
+    .top-hud {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -42,332 +42,570 @@
       justify-content: space-between;
       margin-bottom: 12px;
     }
-    .brand-back {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+    .hud-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .back-link {
       text-decoration: none;
       color: var(--ink);
-      font-weight: 800;
+      font-weight: 700;
       font-size: 13px;
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
       border: 1px solid var(--line);
       background: var(--bg);
     }
     .pill {
+      padding: 7px 13px;
+      border-radius: 999px;
       background: #f5edff;
       color: var(--purple);
       font-weight: 800;
       font-size: 13px;
-      padding: 7px 13px;
-      border-radius: 999px;
     }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-    button {
+    .btn {
       border: 0;
       border-radius: 999px;
-      padding: 8px 14px;
+      padding: 8px 15px;
       font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
       background: var(--purple);
       color: #fff;
-      font-size: 13px;
     }
-    button.secondary {
-      background: #fff3eb;
-      color: var(--orange);
-    }
+    .btn.soft { background: #fff3eb; color: var(--orange); }
+
     canvas {
       width: 100%;
-      height: 420px;
+      height: 450px;
       display: block;
-      border-radius: 18px;
-      background: radial-gradient(circle at 50% 15%, #ffffff, #f8f4ff 70%, #fff6ef);
+      border-radius: 20px;
       border: 1px solid var(--line);
+      background: radial-gradient(circle at 50% 10%, #ffffff 0%, #f9f5ff 62%, #fff7f0 100%);
       touch-action: none;
     }
-    .reward-bar {
+
+    .rules-strip {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      font-size: 13px;
+    }
+    .rule-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: var(--muted);
+    }
+    .rule-card strong { color: var(--ink); }
+
+    .rewards-row {
       margin-top: 12px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       justify-content: space-between;
-      font-size: 14px;
     }
-    .status-text { color: var(--muted); }
-    .code-box {
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .promo-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 12px;
-      border-radius: 10px;
-      border: 1px dashed var(--purple);
-      background: #faf5ff;
+      padding: 7px 13px;
+      border-radius: 12px;
+      font-size: 13px;
       font-weight: 800;
-      color: var(--purple);
-      text-decoration: none;
+      border: 1px dashed var(--line);
+      background: #f4f3f6;
+      color: #8b8596;
     }
-    @media (max-width: 600px) {
-      canvas { height: 360px; }
+    .promo-badge.unlocked {
+      border-style: solid;
+      border-color: var(--purple);
+      background: #faf5ff;
+      color: var(--purple);
+    }
+    .promo-badge .pct {
+      background: var(--orange);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .promo-badge:not(.unlocked) .pct {
+      background: #d8d3e0;
+      color: #645c70;
+    }
+    .apply-link {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--orange);
+      padding: 8px 14px;
+      border-radius: 999px;
+      display: none;
+    }
+    .apply-link.show { display: inline-flex; }
+
+    @media (max-width: 640px) {
+      canvas { height: 390px; }
     }
   </style>
 </head>
 <body>
-  <div class="game-shell">
-    <div class="hud">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <a class="brand-back" href="./index.html">← საიტზე დაბრუნება</a>
-        <span class="pill" id="scorePill">ქულა: 0</span>
-        <span class="pill" id="perkPill">შემდეგი ბონუსი: 5% (15 ქულაზე)</span>
+  <div class="shell">
+    <div class="top-hud">
+      <div class="hud-group">
+        <a class="back-link" href="./index.html">← საიტზე</a>
+        <span class="pill" id="scoreEl">ქულა: 0</span>
+        <span class="pill" id="comboEl">სერია: x1</span>
       </div>
-      <div class="controls">
-        <button type="button" class="secondary" id="soundBtn">ხმა: ჩართული</button>
-        <button type="button" id="restartBtn">თავიდან</button>
+      <div class="hud-group">
+        <button type="button" class="btn soft" id="soundBtn">ხმა: ჩართული</button>
+        <button type="button" class="btn" id="resetBtn">თავიდან</button>
       </div>
     </div>
 
-    <canvas id="gameCanvas" width="720" height="420"></canvas>
+    <canvas id="game" width="820" height="450"></canvas>
 
-    <div class="reward-bar">
-      <span class="status-text" id="statusText">გაუსვი თითი/მაუსი ან გამოიყენე ← →, რომ გოგო და ბიჭი ბუშტებს შეეხონ და ფერი შეცვალონ.</span>
-      <div id="codesArea" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"></div>
+    <div class="rules-strip">
+      <div class="rule-card"><strong>ბიჭი (მარცხენა):</strong> იჭერს იისფერ/ლურჯ ბუშტებს (+10).</div>
+      <div class="rule-card"><strong>გოგო (მარჯვენა):</strong> იჭერს ნარინჯისფერ/მარჯნისფერ/ოქროსფერ ბუშტებს (+10).</div>
+      <div class="rule-card"><strong>ქულების წესი:</strong> სწორი დაჭერა = +10, იგივე სერია = +5, გაშვებული ბუშტი = -5.</div>
+    </div>
+
+    <div class="rewards-row">
+      <div class="badges">
+        <span class="promo-badge" id="badge5">
+          <span class="pct">5%</span>
+          <span id="code5Text">დაკეტილია (100 ქულა)</span>
+        </span>
+        <span class="promo-badge" id="badge10">
+          <span class="pct">10%</span>
+          <span id="code10Text">დაკეტილია (220 ქულა)</span>
+        </span>
+      </div>
+      <a class="apply-link" id="applyPromoBtn" href="./index.html#quote">გადატანა ფორმაში →</a>
     </div>
   </div>
 
   <script>
-    const canvas = document.getElementById("gameCanvas");
+    const STORAGE_KEY = "kikoliko_unlocked_promo";
+    const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
-    const PALETTE = ["#6b21a8", "#f97316", "#fb7185", "#eab308", "#8b3dff"];
 
-    let soundOn = true;
+    const BOY_COLORS = ["#5b218a", "#7e22ce", "#4f46e5"];
+    const GIRL_COLORS = ["#f97316", "#fb7185", "#eab308"];
+
     let audioCtx = null;
-    function playPop(freq = 520) {
+    let soundOn = true;
+    function chime(freq, duration = 0.11, type = "triangle") {
       if (!soundOn) return;
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = "sine";
+        osc.type = type;
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.45, audioCtx.currentTime + 0.09);
-        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.28, audioCtx.currentTime + duration * 0.7);
+        gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + 0.13);
+        osc.stop(audioCtx.currentTime + duration + 0.02);
       } catch {}
     }
 
     let score = 0;
-    let unlocked5 = false;
-    let unlocked10 = false;
+    let streak = 0;
+    let spawnTick = 0;
     let bubbles = [];
-    let sparkles = [];
-    let spawnTimer = 0;
+    let pops = [];
+    let floatTexts = [];
+    let unlockedCode = "";
 
-    let centerX = canvas.width / 2;
-    let targetCenterX = centerX;
-    let separation = 170;
+    const boy = {
+      x: canvas.width * 0.32,
+      y: canvas.height - 86,
+      targetX: canvas.width * 0.32,
+      baseColor: "#5b218a",
+      tintColor: null,
+      tintTimer: 0,
+      radius: 46,
+      dragging: false
+    };
+    const girl = {
+      x: canvas.width * 0.68,
+      y: canvas.height - 86,
+      targetX: canvas.width * 0.68,
+      baseColor: "#5b218a",
+      tintColor: null,
+      tintTimer: 0,
+      radius: 46,
+      dragging: false
+    };
 
-    const boy = { color: "#6b21a8", r: 30, y: canvas.height - 54 };
-    const girl = { color: "#f97316", r: 30, y: canvas.height - 54 };
+    const keys = { left: false, right: false };
 
-    function updateRewards() {
-      const area = document.getElementById("codesArea");
-      area.innerHTML = "";
-      const addCode = (label, code) => {
-        const box = document.createElement("span");
-        box.className = "code-box";
-        box.innerHTML = `${label}: <span>${code}</span>`;
-        const copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.textContent = "კოპი";
-        copyBtn.style.padding = "4px 9px";
-        copyBtn.style.fontSize = "11px";
-        copyBtn.onclick = () => {
-          navigator.clipboard?.writeText(code);
-          copyBtn.textContent = "✓";
-        };
-        box.appendChild(copyBtn);
-        area.appendChild(box);
-      };
+    function syncRewardsUI() {
+      const b5 = document.getElementById("badge5");
+      const b10 = document.getElementById("badge10");
+      const t5 = document.getElementById("code5Text");
+      const t10 = document.getElementById("code10Text");
+      const applyBtn = document.getElementById("applyPromoBtn");
 
-      if (score >= 15 && !unlocked5) { unlocked5 = true; playPop(680); }
-      if (score >= 30 && !unlocked10) { unlocked10 = true; playPop(880); }
+      const has5 = score >= 100;
+      const has10 = score >= 220;
 
-      if (unlocked5) addCode("5% ფასდაკლება", "KIKO5");
-      if (unlocked10) addCode("10% Welcome", "KIKO10");
-      if (unlocked5 || unlocked10) {
-        const claim = document.createElement("a");
-        claim.href = `./index.html#quote`;
-        claim.className = "code-box";
-        claim.textContent = "გამოიყენე ოფერში →";
-        area.appendChild(claim);
+      b5.classList.toggle("unlocked", has5);
+      b10.classList.toggle("unlocked", has10);
+
+      if (has5) {
+        t5.innerHTML = `KIKO5 <button type="button" data-code="KIKO5" class="copy-btn" style="margin-left:6px;border:0;border-radius:8px;padding:2px 7px;background:#5b218a;color:#fff;cursor:pointer;font-size:11px;">კოპი</button>`;
+        unlockedCode = "KIKO5";
+      } else {
+        t5.textContent = `დაკეტილია (${Math.max(0, 100 - score)} ქულა)`;
       }
 
-      document.getElementById("scorePill").textContent = `ქულა: ${score}`;
-      document.getElementById("perkPill").textContent = !unlocked5
-        ? `შემდეგი ბონუსი: 5% (${Math.max(0, 15 - score)} ქულა)`
-        : !unlocked10
-          ? `შემდეგი ბონუსი: 10% Welcome (${Math.max(0, 30 - score)} ქულა)`
-          : "ორივე ბონუსი გახსნილია!";
+      if (has10) {
+        t10.innerHTML = `KIKO10 <button type="button" data-code="KIKO10" class="copy-btn" style="margin-left:6px;border:0;border-radius:8px;padding:2px 7px;background:#f97316;color:#fff;cursor:pointer;font-size:11px;">კოპი</button>`;
+        unlockedCode = "KIKO10";
+      } else {
+        t10.textContent = `დაკეტილია (${Math.max(0, 220 - score)} ქულა)`;
+      }
+
+      if (unlockedCode) {
+        localStorage.setItem(STORAGE_KEY, unlockedCode);
+        applyBtn.classList.add("show");
+      } else {
+        applyBtn.classList.remove("show");
+      }
+
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.onclick = () => {
+          const code = btn.dataset.code;
+          localStorage.setItem(STORAGE_KEY, code);
+          navigator.clipboard?.writeText(code);
+          btn.textContent = "✓";
+        };
+      });
+
+      document.getElementById("scoreEl").textContent = `ქულა: ${score}`;
+      document.getElementById("comboEl").textContent = `სერია: x${Math.max(1, 1 + Math.floor(streak / 3))}`;
     }
 
     function spawnBubble() {
+      const forBoy = Math.random() < 0.5;
+      const palette = forBoy ? BOY_COLORS : GIRL_COLORS;
+      const r = 22 + Math.random() * 11;
       bubbles.push({
-        x: 40 + Math.random() * (canvas.width - 80),
-        y: -26,
-        r: 16 + Math.random() * 14,
-        vy: 1.5 + Math.random() * 1.6,
-        color: PALETTE[Math.floor(Math.random() * PALETTE.length)]
+        x: 56 + Math.random() * (canvas.width - 112),
+        y: -r - 12,
+        r,
+        vy: 1.15 + Math.random() * 0.75,
+        swayPhase: Math.random() * Math.PI * 2,
+        owner: forBoy ? "boy" : "girl",
+        color: palette[Math.floor(Math.random() * palette.length)]
       });
     }
 
-    function drawMascot(x, y, color, isGirl) {
+    function drawGlossyBubble(b) {
       ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = color;
+      const grad = ctx.createRadialGradient(
+        b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.12,
+        b.x, b.y, b.r
+      );
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.28, b.color);
+      grad.addColorStop(1, b.color + "cc");
+
       ctx.beginPath();
-      ctx.arc(0, 0, 30, 0, Math.PI * 2);
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
       ctx.fill();
 
-      ctx.fillStyle = "#fff";
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255,255,255,0.75)";
+      ctx.stroke();
+
+      // პატარა მინიშნება-წერტილი ცენტრში (ბიჭისთვის წერტილი, გოგოსთვის ბაფთის მინი-აქცენტი)
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
       ctx.beginPath();
-      ctx.arc(-10, -4, 6.5, 0, Math.PI * 2);
-      ctx.arc(10, -4, 6.5, 0, Math.PI * 2);
+      ctx.ellipse(b.x - b.r * 0.32, b.y - b.r * 0.34, b.r * 0.18, b.r * 0.1, -0.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCharacter(char, isGirl) {
+      const bodyColor = char.tintTimer > 0 && char.tintColor ? char.tintColor : char.baseColor;
+      ctx.save();
+      ctx.translate(char.x, char.y);
+
+      // ფეხები (სქრინშოტის სტილში)
+      ctx.strokeStyle = bodyColor;
+      ctx.lineWidth = 11;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(-16, 30);
+      ctx.lineTo(-24, 62);
+      ctx.lineTo(-34, 64);
+      ctx.moveTo(16, 30);
+      if (isGirl) {
+        ctx.lineTo(28, 52);
+        ctx.lineTo(42, 60);
+      } else {
+        ctx.lineTo(24, 62);
+        ctx.lineTo(35, 65);
+      }
+      ctx.stroke();
+
+      // ხელები
+      ctx.beginPath();
+      ctx.moveTo(-36, 4);
+      ctx.lineTo(-52, 22);
+      ctx.moveTo(36, 4);
+      if (isGirl) {
+        ctx.lineTo(54, -22);
+      } else {
+        ctx.lineTo(52, 22);
+      }
+      ctx.stroke();
+
+      // ოვალური სხეული
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 42, 48, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // გოგოს ნარინჯისფერი ბაფთა
+      if (isGirl) {
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.ellipse(-6, -46, 16, 10, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(22, -50, 16, 10, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(8, -47, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // თვალები
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(-15, -8, 10, 12, 0, 0, Math.PI * 2);
+      ctx.ellipse(15, -8, 10, 12, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = "#1e162b";
       ctx.beginPath();
-      ctx.arc(-10, -4, 3, 0, Math.PI * 2);
-      ctx.arc(10, -4, 3, 0, Math.PI * 2);
+      ctx.arc(-15, -7, 5, 0, Math.PI * 2);
+      ctx.arc(15, -7, 5, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = "#fff";
-      ctx.lineWidth = 3.5;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.arc(0, 3, 10, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-
+      // გოგოს წამწამები და ლოყები
       if (isGirl) {
-        ctx.fillStyle = "#fb7185";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(18, -24);
-        ctx.lineTo(34, -32);
-        ctx.lineTo(28, -14);
-        ctx.closePath();
+        ctx.moveTo(-24, -14); ctx.lineTo(-30, -18);
+        ctx.moveTo(-21, -18); ctx.lineTo(-24, -24);
+        ctx.moveTo(24, -14); ctx.lineTo(30, -18);
+        ctx.moveTo(21, -18); ctx.lineTo(24, -24);
+        ctx.stroke();
+
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.ellipse(-27, 8, 8, 5, 0, 0, Math.PI * 2);
+        ctx.ellipse(27, 8, 8, 5, 0, 0, Math.PI * 2);
         ctx.fill();
       }
+
+      // პირი (ბიჭს წითელი, გოგოს ნარინჯისფერი)
+      ctx.fillStyle = isGirl ? "#f97316" : "#ef4444";
+      ctx.beginPath();
+      ctx.arc(0, 12, 18, 0, Math.PI);
+      ctx.closePath();
+      ctx.fill();
+
       ctx.restore();
     }
 
-    function resetGame() {
-      score = 0;
-      unlocked5 = false;
-      unlocked10 = false;
-      bubbles = [];
-      sparkles = [];
-      separation = 170;
-      boy.color = "#6b21a8";
-      girl.color = "#f97316";
-      updateRewards();
+    function clampDuoPositions() {
+      const minGap = 112;
+      const margin = 66;
+      boy.targetX = Math.max(margin, Math.min(canvas.width - margin - minGap, boy.targetX));
+      girl.targetX = Math.max(boy.targetX + minGap, Math.min(canvas.width - margin, girl.targetX));
+      boy.x += (boy.targetX - boy.x) * 0.2;
+      girl.x += (girl.targetX - girl.x) * 0.2;
     }
 
-    function setPointer(e) {
+    function canvasPoint(e) {
       const rect = canvas.getBoundingClientRect();
-      const ratio = canvas.width / rect.width;
-      targetCenterX = (e.clientX - rect.left) * ratio;
+      return {
+        x: (e.clientX - rect.left) * (canvas.width / rect.width),
+        y: (e.clientY - rect.top) * (canvas.height / rect.height)
+      };
     }
-    canvas.addEventListener("pointermove", setPointer);
-    canvas.addEventListener("pointerdown", setPointer);
+
+    canvas.addEventListener("pointerdown", (e) => {
+      const p = canvasPoint(e);
+      const dBoy = Math.hypot(p.x - boy.x, p.y - boy.y);
+      const dGirl = Math.hypot(p.x - girl.x, p.y - girl.y);
+      if (dBoy < 72 && dBoy <= dGirl) {
+        boy.dragging = true;
+      } else if (dGirl < 72) {
+        girl.dragging = true;
+      } else {
+        // თუ ცარიელ ადგილას დააჭირა, უახლოესი პერსონაჟი მიდის იქ
+        if (Math.abs(p.x - boy.x) < Math.abs(p.x - girl.x)) boy.targetX = p.x;
+        else girl.targetX = p.x;
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!boy.dragging && !girl.dragging) return;
+      const p = canvasPoint(e);
+      if (boy.dragging) boy.targetX = p.x;
+      if (girl.dragging) girl.targetX = p.x;
+    });
+
+    window.addEventListener("pointerup", () => {
+      boy.dragging = false;
+      girl.dragging = false;
+    });
 
     window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") targetCenterX -= 32;
-      if (e.key === "ArrowRight") targetCenterX += 32;
+      if (e.key === "ArrowLeft" || e.key === "a") keys.left = true;
+      if (e.key === "ArrowRight" || e.key === "d") keys.right = true;
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a") keys.left = false;
+      if (e.key === "ArrowRight" || e.key === "d") keys.right = false;
     });
 
     document.getElementById("soundBtn").onclick = (e) => {
       soundOn = !soundOn;
       e.target.textContent = `ხმა: ${soundOn ? "ჩართული" : "გამორთული"}`;
     };
-    document.getElementById("restartBtn").onclick = resetGame;
+    document.getElementById("resetBtn").onclick = () => {
+      score = 0;
+      streak = 0;
+      bubbles = [];
+      pops = [];
+      floatTexts = [];
+      unlockedCode = "";
+      localStorage.removeItem(STORAGE_KEY);
+      boy.tintTimer = 0;
+      girl.tintTimer = 0;
+      syncRewardsUI();
+    };
 
     function loop() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      centerX += (targetCenterX - centerX) * 0.16;
-      separation = Math.max(66, 170 - score * 2.6);
-      const minBound = separation / 2 + 38;
-      const maxBound = canvas.width - separation / 2 - 38;
-      centerX = Math.max(minBound, Math.min(maxBound, centerX));
+      if (keys.left) { boy.targetX -= 8; girl.targetX -= 8; }
+      if (keys.right) { boy.targetX += 8; girl.targetX += 8; }
+      clampDuoPositions();
 
-      const boyX = centerX - separation / 2;
-      const girlX = centerX + separation / 2;
+      if (boy.tintTimer > 0) boy.tintTimer--;
+      if (girl.tintTimer > 0) girl.tintTimer--;
 
-      spawnTimer++;
-      if (spawnTimer % 34 === 0) spawnBubble();
+      spawnTick++;
+      if (spawnTick % 56 === 0 && bubbles.length < 7) spawnBubble();
 
       for (let i = bubbles.length - 1; i >= 0; i--) {
         const b = bubbles[i];
         b.y += b.vy;
+        b.swayPhase += 0.03;
+        b.x += Math.sin(b.swayPhase) * 0.45;
+        drawGlossyBubble(b);
 
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.fillStyle = b.color;
-        ctx.globalAlpha = 0.85;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-
-        const hitBoy = Math.hypot(b.x - boyX, b.y - boy.y) < b.r + boy.r;
-        const hitGirl = Math.hypot(b.x - girlX, b.y - girl.y) < b.r + girl.r;
+        const hitBoy = Math.hypot(b.x - boy.x, b.y - boy.y) < b.r + boy.radius;
+        const hitGirl = Math.hypot(b.x - girl.x, b.y - girl.y) < b.r + girl.radius;
 
         if (hitBoy || hitGirl) {
-          if (hitBoy) boy.color = b.color;
-          if (hitGirl) girl.color = b.color;
-          score += 1;
-          playPop(440 + (score % 8) * 55);
-          for (let s = 0; s < 8; s++) {
-            sparkles.push({
+          const char = hitBoy ? boy : girl;
+          const matchesOwner = (hitBoy && b.owner === "boy") || (hitGirl && b.owner === "girl");
+
+          char.tintColor = b.color;
+          char.tintTimer = 28;
+
+          if (matchesOwner) {
+            streak++;
+            const bonus = streak >= 3 ? 5 : 0;
+            const gained = 10 + bonus;
+            score += gained;
+            chime(hitBoy ? 460 : 580, 0.12, "triangle");
+            floatTexts.push({ x: b.x, y: b.y, text: `+${gained}`, color: b.color, life: 36 });
+          } else {
+            streak = 0;
+            score = Math.max(0, score - 5);
+            chime(240, 0.14, "sine");
+            floatTexts.push({ x: b.x, y: b.y, text: `სხვა ფერი -5`, color: "#645c70", life: 36 });
+          }
+
+          for (let k = 0; k < 10; k++) {
+            const ang = (Math.PI * 2 * k) / 10;
+            pops.push({
               x: b.x, y: b.y,
-              vx: (Math.random() - 0.5) * 5,
-              vy: (Math.random() - 0.5) * 5,
-              life: 18, color: b.color
+              vx: Math.cos(ang) * 2.6,
+              vy: Math.sin(ang) * 2.6,
+              color: b.color,
+              life: 20
             });
           }
           bubbles.splice(i, 1);
-          updateRewards();
+          syncRewardsUI();
           continue;
         }
-        if (b.y > canvas.height + 40) bubbles.splice(i, 1);
+
+        if (b.y - b.r > canvas.height) {
+          streak = 0;
+          score = Math.max(0, score - 5);
+          bubbles.splice(i, 1);
+          syncRewardsUI();
+        }
       }
 
-      for (let i = sparkles.length - 1; i >= 0; i--) {
-        const sp = sparkles[i];
-        sp.x += sp.vx;
-        sp.y += sp.vy;
-        sp.life--;
-        ctx.globalAlpha = Math.max(0, sp.life / 18);
-        ctx.fillStyle = sp.color;
+      for (let i = pops.length - 1; i >= 0; i--) {
+        const p = pops[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        ctx.globalAlpha = Math.max(0, p.life / 20);
+        ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(sp.x, sp.y, 4, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = 1;
-        if (sp.life <= 0) sparkles.splice(i, 1);
+        if (p.life <= 0) pops.splice(i, 1);
       }
 
-      drawMascot(boyX, boy.y, boy.color, false);
-      drawMascot(girlX, girl.y, girl.color, true);
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i];
+        ft.y -= 1.1;
+        ft.life--;
+        ctx.globalAlpha = Math.max(0, ft.life / 36);
+        ctx.font = "800 16px system-ui, sans-serif";
+        ctx.fillStyle = ft.color;
+        ctx.textAlign = "center";
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.globalAlpha = 1;
+        if (ft.life <= 0) floatTexts.splice(i, 1);
+      }
+
+      drawCharacter(boy, false);
+      drawCharacter(girl, true);
 
       requestAnimationFrame(loop);
     }
 
-    resetGame();
+    syncRewardsUI();
     loop();
   </script>
 </body>
 </html>
-
