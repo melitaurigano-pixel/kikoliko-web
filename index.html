@@ -1,1 +1,408 @@
+<!doctype html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kikoliko — მასკოტები, კოსტიუმები და 1-in-1 წარმოება</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --ink: #171715;
+      --accent: #e5532c;
+      --accent-2: #1f4d3a;
+      --card: #ffffff;
+      --line: #dcd6ca;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: rgba(246, 243, 236, 0.94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    nav a {
+      margin-left: 16px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px; }
+    .btn {
+      display: inline-block;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--ink);
+    }
+
+    /* სლაიდერი */
+    .hero {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #232220;
+      color: #fff;
+      min-height: 390px;
+      display: flex;
+      align-items: flex-end;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: transform 0.6s ease, opacity 0.4s ease;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 32px;
+      max-width: 680px;
+      background: linear-gradient(to top, rgba(0,0,0,0.72), transparent);
+      width: 100%;
+    }
+    .hero-controls { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+    /* მორბენალი ბრენდ-სტრიქონი */
+    .marquee {
+      overflow: hidden;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--card);
+      margin: 24px 0;
+      padding: 14px 0;
+    }
+    .marquee-track {
+      display: flex;
+      gap: 14px;
+      width: max-content;
+      animation: scrollX 26s linear infinite;
+    }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    .brand-chip {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    @keyframes scrollX {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ბადეები */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #efe9dc;
+      color: var(--accent-2);
+      margin-bottom: 10px;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      margin-top: 6px;
+      margin-bottom: 12px;
+      font: inherit;
+      background: #fff;
+    }
+    .gallery-img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 12px;
+      background: #e6e1d6;
+    }
+    .notice {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #eaf4ee;
+      color: var(--accent-2);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>KIKOLIKO</strong>
+    <nav>
+      <a href="#process">1-in-1</a>
+      <a href="#shop">მაღაზია</a>
+      <a href="#gallery">გალერეა</a>
+      <a href="#quote">ოფერი / ზარი</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <!-- 1. მოძრავი სლაიდერი -->
+    <section class="hero" aria-label="მთავარი სლაიდერი">
+      <div id="heroBg" class="hero-bg"></div>
+      <div class="hero-content">
+        <span class="badge" id="heroTag">მოძრავი ვიტრინა</span>
+        <h1 id="heroTitle" style="margin:6px 0 8px;font-size:clamp(28px,4vw,44px);"></h1>
+        <p id="heroSub" style="margin:0;opacity:.92;"></p>
+        <div class="hero-controls">
+          <a href="#quote" class="btn">მოითხოვე ფასის კვოტა</a>
+          <button class="btn btn-ghost" style="color:#fff;border-color:#fff;" onclick="prevSlide()">←</button>
+          <button class="btn btn-ghost" style="color:#fff;border-color:#fff;" onclick="nextSlide()">→</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. B2B მორბენალი სტრიქონი -->
+    <section class="marquee" id="clients">
+      <div class="marquee-track" id="marqueeTrack"></div>
+      <p id="clientDetail" style="margin:10px 20px 0;font-size:14px;color:#4a4843;">
+        დააჭირეთ ბრენდს — ნახავთ, რა მივაწოდეთ.
+      </p>
+    </section>
+
+    <!-- 3. 1-in-1 / ბრენდბუქი / ნულიდან -->
+    <section id="process" style="margin:36px 0;">
+      <h2 style="margin:0 0 14px;">როგორ ვმუშაობთ</h2>
+      <div class="grid-3">
+        <article class="card">
+          <span class="badge">1-in-1 მოქაფი</span>
+          <h3 style="margin:0 0 8px;">მოგვაწოდეთ მოქაფი — გავაკეთებთ 1-in-1</h3>
+          <p style="margin:0;">ზუსტი პროპორციები, ფერები, ხილვადობა და ერგონომიკა ანიმატორისთვის.</p>
+        </article>
+        <article class="card">
+          <span class="badge">ბრენდბუქით</span>
+          <h3 style="margin:0 0 8px;">არსებული ბრენდბუქის მიხედვით</h3>
+          <p style="margin:0;">ვქმნით კოსტიუმებს, ფეხსაცმელსა და რეკვიზიტს თქვენი გაიდლაინებით.</p>
+        </article>
+        <article class="card">
+          <span class="badge">ნულიდან</span>
+          <h3 style="margin:0 0 8px;">პერსონაჟი სრულად ჩვენით</h3>
+          <p style="margin:0;">კონცეფციიდან და ნიმუშიდან — სრულ საწარმოო ჩაბარებამდე.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. მაღაზია (ფეხსაცმელი, რეკვიზიტი, დეკორი, კოსტიუმები + სათამაშოები რაოდენობაში) -->
+    <section id="shop" style="margin:36px 0;">
+      <h2 style="margin:0 0 12px;">მაღაზია</h2>
+      <div class="tabs" id="shopTabs"></div>
+      <div class="grid-3" id="shopGrid"></div>
+    </section>
+
+    <!-- 5. გალერეის სივრცე -->
+    <section id="gallery" style="margin:36px 0;">
+      <h2 style="margin:0 0 14px;">გალერეა და წარმოება</h2>
+      <div class="grid-3" id="galleryGrid"></div>
+    </section>
+
+    <!-- 6. ოფერის/კვოტის ფორმა ფაილით + ზარის მოთხოვნა -->
+    <section id="quote" class="grid-2" style="margin:36px 0;">
+      <form class="card" id="rfqForm">
+        <h2 style="margin:0 0 8px;">მოითხოვე ოფერი / ფასის კვოტა</h2>
+        <p style="margin:0 0 12px;font-size:14px;color:#555;">ჩაწერეთ დავალება, ატვირთეთ ფოტო/მოქაფი და ოფერს მიიღებთ მეილზე.</p>
+        <label>კომპანია / სახელი <input required name="company" placeholder="მაგ. GeoBrand" /></label>
+        <label>მეილი (ოფერისთვის) <input required type="email" name="email" placeholder="name@company.ge" /></label>
+        <label>მიმართულება
+          <select name="mode">
+            <option value="1-in-1 მოქაფით">1-in-1 მოქაფით</option>
+            <option value="ბრენდბუქის მიხედვით">ბრენდბუქის მიხედვით</option>
+            <option value="ნულიდან შექმნა">ნულიდან შექმნა</option>
+            <option value="მაღაზია / რაოდენობა">მაღაზია / რაოდენობა</option>
+          </select>
+        </label>
+        <label>რაც გინდათ <textarea rows="3" name="notes" placeholder="ზომები, რაოდენობა, ვადები..."></textarea></label>
+        <label>ატვირთეთ ფოტო / მოქაფი <input type="file" name="files" multiple /></label>
+        <button class="btn" type="submit">ოფერის მოთხოვნა</button>
+        <div class="notice" id="rfqNotice"></div>
+      </form>
+
+      <form class="card" id="callForm">
+        <h2 style="margin:0 0 8px;">მოითხოვე ზარი</h2>
+        <p style="margin:0 0 12px;font-size:14px;color:#555;">დაგირეკავთ 1-in-1 დეტალების და სწრაფი შეფასებისთვის.</p>
+        <label>ტელეფონის ნომერი <input required name="phone" placeholder="+995 5XX XX XX XX" /></label>
+        <label>თემა <input name="topic" placeholder="მასკოტი / სათამაშოების პარტია / დეკორი" /></label>
+        <button class="btn btn-ghost" type="submit">დამირეკეთ</button>
+        <div class="notice" id="callNotice"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const SLIDES = [
+      {
+        tag: "1-in-1 წარმოება",
+        title: "მოქაფიდან რეალურ მასკოტამდე",
+        sub: "დიდი ანიმაციური კოსტიუმები, ფეხსაცმელი, რეკვიზიტი და სცენური დეკორი.",
+        img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1400&q=80"
+      },
+      {
+        tag: "B2B პარტიები",
+        title: "ფუმფულა სათამაშოები რაოდენობაში",
+        sub: "საბითუმო საფეხურები ბრენდების, კამპანიებისა და ივენთებისთვის.",
+        img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1400&q=80"
+      }
+    ];
+
+    const CLIENTS = [
+      { name: "Brand Nova", delivered: "2 მასკოტი + ანიმატორის ფეხსაცმელი" },
+      { name: "StageLab", delivered: "სცენური დეკორი + რეკვიზიტის პაკეტი" },
+      { name: "KidsWorld", delivered: "500 ფუმფულა სათამაშო 1-in-1 მოქაფით" },
+      { name: "ArenaShow", delivered: "3 ბრენდ-პერსონაჟი ნულიდან" }
+    ];
+
+    const PRODUCTS = [
+      { id: 1, cat: "costumes", name: "ბრენდ-მასკოტი (ინდივიდუალური)", price: 3200, bulk: false },
+      { id: 2, cat: "shoes", name: "ანიმატორის ფეხსაცმელი (წყვილი)", price: 450, bulk: false },
+      { id: 3, cat: "props", name: "სასცენო რეკვიზიტი / ხელის ობიექტი", price: 680, bulk: false },
+      { id: 4, cat: "decor", name: "საგამოფენო / ივენთ დეკორი", price: 1950, bulk: false },
+      { id: 5, cat: "toys", name: "ფუმფულა სათამაშო (პარტია)", price: 28, bulk: true }
+    ];
+
+    const CATS = [
+      ["all", "ყველა"],
+      ["costumes", "კოსტიუმები"],
+      ["shoes", "ფეხსაცმელი"],
+      ["props", "რეკვიზიტი"],
+      ["decor", "დეკორი"],
+      ["toys", "სათამაშოები (რაოდენობაში)"]
+    ];
+
+    let slideIdx = 0;
+    function renderSlide() {
+      const s = SLIDES[slideIdx];
+      document.getElementById("heroBg").style.backgroundImage = `url('${s.img}')`;
+      document.getElementById("heroTag").textContent = s.tag;
+      document.getElementById("heroTitle").textContent = s.title;
+      document.getElementById("heroSub").textContent = s.sub;
+    }
+    function nextSlide() { slideIdx = (slideIdx + 1) % SLIDES.length; renderSlide(); }
+    function prevSlide() { slideIdx = (slideIdx - 1 + SLIDES.length) % SLIDES.length; renderSlide(); }
+    setInterval(nextSlide, 6000);
+    renderSlide();
+
+    const track = document.getElementById("marqueeTrack");
+    [...CLIENTS, ...CLIENTS].forEach((c) => {
+      const btn = document.createElement("button");
+      btn.className = "brand-chip";
+      btn.type = "button";
+      btn.textContent = c.name;
+      btn.onclick = () => {
+        document.getElementById("clientDetail").textContent = `${c.name}: ${c.delivered}`;
+      };
+      track.appendChild(btn);
+    });
+
+    let activeCat = "all";
+    function renderShop() {
+      const tabs = document.getElementById("shopTabs");
+      tabs.innerHTML = "";
+      CATS.forEach(([key, label]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab" + (activeCat === key ? " active" : "");
+        b.textContent = label;
+        b.onclick = () => { activeCat = key; renderShop(); };
+        tabs.appendChild(b);
+      });
+
+      const grid = document.getElementById("shopGrid");
+      grid.innerHTML = "";
+      PRODUCTS.filter((p) => activeCat === "all" || p.cat === activeCat).forEach((p) => {
+        const minQty = p.bulk ? 50 : 1;
+        const unitPrice = p.bulk ? p.price : p.price;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <span class="badge">${p.bulk ? "საბითუმო / რაოდენობა" : "სტუდიური"}</span>
+          <h3 style="margin:0 0 6px;">${p.name}</h3>
+          <p style="margin:0 0 10px;font-weight:700;">${unitPrice} ₾ ${p.bulk ? "/ ერთ. (მინ. 50)" : ""}</p>
+          <label>რაოდენობა <input type="number" min="${minQty}" value="${minQty}" id="qty-${p.id}" /></label>
+          <a href="#quote" class="btn" onclick="prefillQuote('${p.name}', ${p.id})">კვოტაში დამატება</a>
+        `;
+        grid.appendChild(card);
+      });
+    }
+    renderShop();
+
+    function prefillQuote(name, id) {
+      const qty = document.getElementById(`qty-${id}`)?.value || 1;
+      const ta = document.querySelector("#rfqForm textarea[name='notes']");
+      ta.value = `${name} — რაოდენობა: ${qty}\n` + ta.value;
+    }
+
+    const galleryGrid = document.getElementById("galleryGrid");
+    [
+      ["სახელოსნოს ნიმუში #1", "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80"],
+      ["დეკორაციის აწყობა", "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=800&q=80"],
+      ["პერსონაჟის დეტალი", "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=800&q=80"]
+    ].forEach(([title, url]) => {
+      const d = document.createElement("div");
+      d.className = "card";
+      d.innerHTML = `<img class="gallery-img" src="${url}" alt="${title}" /><p style="margin:10px 0 0;font-weight:600;">${title}</p>`;
+      galleryGrid.appendChild(d);
+    });
+
+    document.getElementById("rfqForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const n = document.getElementById("rfqNotice");
+      n.style.display = "block";
+      n.textContent = "მოთხოვნა მომზადდა (შემდეგ ეტაპზე მივაბამთ Firebase-ს, რომ მეილზე გაიგზავნოს).";
+    });
+    document.getElementById("callForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const n = document.getElementById("callNotice");
+      n.style.display = "block";
+      n.textContent = "ზარის მოთხოვნა ჩაინიშნა.";
+    });
+  </script>
+</body>
+</html>
 
