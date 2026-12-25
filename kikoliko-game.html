@@ -29,6 +29,7 @@
       padding: 12px;
     }
     .shell {
+      position: relative;
       width: min(760px, 100%);
       background: var(--surface);
       border: 1px solid var(--line);
@@ -72,8 +73,14 @@
       cursor: pointer;
       background: var(--purple);
       color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .btn.soft { background: #fff3eb; color: var(--orange); }
+    .btn.orange { background: var(--orange); color: #fff; }
+    .btn.ghost { background: #f5edff; color: var(--purple); }
 
     .milestone-banner {
       display: none;
@@ -90,15 +97,6 @@
       flex-wrap: wrap;
     }
     .milestone-banner.show { display: flex; }
-    .apply-link {
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 12px;
-      color: var(--purple);
-      background: #fff;
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
 
     .progress-wrap {
       margin-bottom: 10px;
@@ -129,6 +127,7 @@
       transition: width 0.25s ease;
     }
 
+    .stage-wrap { position: relative; }
     canvas {
       width: 100%;
       height: 460px;
@@ -143,24 +142,68 @@
       touch-action: none;
     }
 
+    .unlock-modal {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(30, 22, 43, 0.36);
+      backdrop-filter: blur(5px);
+      z-index: 5;
+    }
+    .unlock-modal.show { display: flex; }
+    .unlock-card {
+      width: min(410px, 100%);
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(30, 22, 43, 0.28);
+      border: 1px solid var(--line);
+    }
+    .unlock-tag {
+      display: inline-block;
+      background: #fff3eb;
+      color: var(--orange);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .unlock-title { margin: 0 0 6px; font-size: 21px; font-weight: 900; }
+    .unlock-sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .promo-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 1.5px dashed var(--purple);
+      background: #faf5ff;
+      color: var(--purple);
+      font-weight: 900;
+      font-size: 16px;
+      margin-bottom: 14px;
+    }
+    .unlock-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
     .jumps {
       margin-top: 10px;
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
     }
-    .jump-boy {
-      flex: 1;
-      min-width: 170px;
-      background: #ffe4e6;
-      color: var(--crimson);
-    }
-    .jump-girl {
-      flex: 1;
-      min-width: 170px;
-      background: #fef9c3;
-      color: #a16207;
-    }
+    .jump-boy { flex: 1; min-width: 170px; background: #ffe4e6; color: var(--crimson); }
+    .jump-girl { flex: 1; min-width: 170px; background: #fef9c3; color: #a16207; }
 
     .footer-note {
       margin-top: 10px;
@@ -191,8 +234,8 @@
     <div class="milestone-banner" id="milestoneBanner">
       <span id="milestoneText"></span>
       <div style="display:flex;gap:8px;align-items:center;">
-        <button type="button" class="btn soft" id="copyCodeBtn" style="padding:6px 12px;font-size:12px;">კოპი</button>
-        <a class="apply-link" href="./index.html#quote">ფორმაში გადატანა →</a>
+        <button type="button" class="btn soft" id="bannerCopyBtn" style="padding:6px 12px;font-size:12px;">დააკოპირე</button>
+        <a class="btn" href="./index.html#quote" style="background:#fff;color:var(--purple);padding:6px 12px;font-size:12px;">ფორმაში →</a>
       </div>
     </div>
 
@@ -206,7 +249,23 @@
       </div>
     </div>
 
-    <canvas id="game"></canvas>
+    <div class="stage-wrap">
+      <canvas id="game"></canvas>
+
+      <div class="unlock-modal" id="unlockModal" role="dialog" aria-modal="true">
+        <div class="unlock-card">
+          <span class="unlock-tag" id="modalTag">ბონუსი გაიხსნა</span>
+          <h2 class="unlock-title" id="modalTitle">5% გაიხსნა!</h2>
+          <p class="unlock-sub" id="modalSub">დააკოპირე პრომო კოდი და ჩასვი ფორმაში — ან გააგრძელე თამაში 10%-მდე.</p>
+          <div class="promo-chip" id="modalCode">KIKO5</div>
+          <div class="unlock-actions">
+            <button type="button" class="btn orange" id="modalCopyBtn">დააკოპირე პრომო კოდი</button>
+            <button type="button" class="btn ghost" id="continueBtn">გააგრძელე თამაში</button>
+            <a class="btn" href="./index.html#quote">ფორმაში გადასვლა</a>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div class="jumps">
       <button type="button" class="btn jump-boy" id="jumpBoyBtn">↑ ბიჭის ახტომა (ალისფერი)</button>
@@ -234,9 +293,7 @@
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
-    let viewW = 720;
-    let viewH = 460;
-    let groundY = viewH - 96;
+    let viewW = 720, viewH = 460, groundY = viewH - 96;
 
     function resizeCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -258,8 +315,7 @@
       { kind: "orange",  core: "#fed7aa", mid: "#fb923c", edge: "#f97316" }
     ];
 
-    let soundOn = true;
-    let audioCtx = null;
+    let soundOn = true, audioCtx = null;
     function playSoftPop(freq = 540, kind = "pop") {
       if (!soundOn) return;
       try {
@@ -280,24 +336,44 @@
           gain.gain.setValueAtTime(0.11, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         }
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.16);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.16);
       } catch {}
     }
 
-    let matches = 0;
-    let bestMatches = 0;
-    let unlockedCode = "";
-    let lastSavedMilestone = 0;
-    let spawnTimer = 0;
-    let bubbles = [];
-    let popups = [];
-    let sparkles = [];
+    let matches = 0, bestMatches = 0, unlockedCode = "";
+    let lastSavedMilestone = 0, shownModalMilestone = 0, pausedForUnlock = false;
+    let spawnTimer = 0, bubbles = [], popups = [], sparkles = [];
 
     const boy = { x: viewW * 0.28, y: groundY, targetX: viewW * 0.28, vy: 0, radius: 44, dragging: false, lastTap: 0 };
     const girl = { x: viewW * 0.72, y: groundY, targetX: viewW * 0.72, vy: 0, radius: 44, dragging: false, lastTap: 0 };
+
+    function savePromoCode(code) {
+      unlockedCode = code;
+      localStorage.setItem(PROMO_STORAGE_KEY, code);
+      setCookie(COOKIE_KEY, JSON.stringify({ matches, bestMatches, code: unlockedCode }), 30);
+      document.getElementById("cookieInfo").textContent = `Cookie: ${code}`;
+    }
+
+    function copyActivePromo(btn) {
+      if (!unlockedCode) return;
+      savePromoCode(unlockedCode);
+      navigator.clipboard?.writeText(unlockedCode).catch(() => {});
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = "✓ დაკოპირდა";
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+    }
+
+    function openUnlockModal(pct, code) {
+      pausedForUnlock = true;
+      document.getElementById("modalTag").textContent = `${pct} Welcome ბონუსი`;
+      document.getElementById("modalTitle").textContent = `${pct} გაიხსნა!`;
+      document.getElementById("modalSub").textContent = "დააკოპირე პრომო კოდი ფორმაში ჩასასმელად — ან გააგრძელე თამაში.";
+      document.getElementById("modalCode").textContent = code;
+      document.getElementById("unlockModal").classList.add("show");
+    }
 
     function saveToCookieWithVibration(milestone) {
       bestMatches = Math.max(bestMatches, matches);
@@ -318,8 +394,8 @@
         matches = Math.max(0, Number(d.matches) || 0);
         bestMatches = Math.max(0, Number(d.bestMatches) || 0);
         unlockedCode = d.code || "";
-        if (matches >= 60) lastSavedMilestone = 60;
-        else if (matches >= 30) lastSavedMilestone = 30;
+        if (matches >= 60) { lastSavedMilestone = 60; shownModalMilestone = 60; }
+        else if (matches >= 30) { lastSavedMilestone = 30; shownModalMilestone = 30; }
       } catch {}
     }
 
@@ -339,12 +415,14 @@
         unlockedCode = "KIKO10";
         milestoneToSave = 60;
         banner.classList.add("show");
-        mText.textContent = "10% Welcome ბონუსი გახსნილია! კოდი: KIKO10";
+        mText.textContent = "10% გაიხსნა! დააკოპირე პრომო კოდი: KIKO10";
+        if (shownModalMilestone < 60) { shownModalMilestone = 60; openUnlockModal("10%", "KIKO10"); }
       } else if (matches >= 30) {
         if (!unlockedCode) unlockedCode = "KIKO5";
         milestoneToSave = 30;
         banner.classList.add("show");
-        mText.textContent = "5% ბონუსი გახსნილია! კოდი: KIKO5";
+        mText.textContent = "5% გაიხსნა! დააკოპირე პრომო კოდი: KIKO5";
+        if (shownModalMilestone < 30) { shownModalMilestone = 30; openUnlockModal("5%", "KIKO5"); }
       } else {
         banner.classList.remove("show");
       }
@@ -357,12 +435,11 @@
       label.textContent = matches >= 60
         ? "მაქსიმალური ბონუსი (10%) მიღწეულია!"
         : matches >= 30
-          ? `10% Welcome ბონუსამდე: ${60 - matches} დამთხვევა`
+          ? `10% ბონუსამდე: ${60 - matches} დამთხვევა`
           : `5% ბონუსამდე: ${30 - matches} დამთხვევა`;
 
-      if (milestoneToSave > lastSavedMilestone) {
-        saveToCookieWithVibration(milestoneToSave);
-      } else {
+      if (milestoneToSave > lastSavedMilestone) saveToCookieWithVibration(milestoneToSave);
+      else {
         setCookie(COOKIE_KEY, JSON.stringify({ matches, bestMatches, code: unlockedCode }), 30);
         if (unlockedCode) localStorage.setItem(PROMO_STORAGE_KEY, unlockedCode);
         document.getElementById("cookieInfo").textContent = unlockedCode ? `Cookie: ${unlockedCode}` : "";
@@ -370,163 +447,89 @@
     }
 
     function jump(char) {
-      if (char.y >= groundY - 2) {
-        char.vy = -11.5;
-        playSoftPop(char === boy ? 460 : 590, "pop");
-      }
+      if (pausedForUnlock) return;
+      if (char.y >= groundY - 2) { char.vy = -11.5; playSoftPop(char === boy ? 460 : 590, "pop"); }
     }
 
     function spawnBubble() {
       const t = BUBBLE_TYPES[Math.floor(Math.random() * BUBBLE_TYPES.length)];
       const r = 18 + Math.random() * 12;
-      bubbles.push({
-        x: 42 + Math.random() * Math.max(80, viewW - 84),
-        y: -r - 12,
-        r,
-        vy: 2.1 + Math.random() * 1.4,
-        sway: Math.random() * Math.PI * 2,
-        ...t
-      });
+      bubbles.push({ x: 42 + Math.random() * Math.max(80, viewW - 84), y: -r - 12, r, vy: 2.1 + Math.random() * 1.4, sway: Math.random() * Math.PI * 2, ...t });
     }
 
     function drawGlossyBubble(b) {
       ctx.save();
       const g = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.08, b.x, b.y, b.r);
-      g.addColorStop(0, "#ffffff");
-      g.addColorStop(0.28, b.core);
-      g.addColorStop(0.7, b.mid);
-      g.addColorStop(1, b.edge);
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fillStyle = g;
-      ctx.fill();
-
+      g.addColorStop(0, "#ffffff"); g.addColorStop(0.28, b.core); g.addColorStop(0.7, b.mid); g.addColorStop(1, b.edge);
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
       ctx.fillStyle = "rgba(255,255,255,0.72)";
-      ctx.beginPath();
-      ctx.ellipse(b.x - b.r * 0.32, b.y - b.r * 0.32, b.r * 0.2, b.r * 0.11, -0.6, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(b.x - b.r * 0.32, b.y - b.r * 0.32, b.r * 0.2, b.r * 0.11, -0.6, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
     function drawMascot(char, isGirl) {
       const purple = "#531b84";
-      ctx.save();
-      ctx.translate(char.x, char.y);
-      ctx.fillStyle = purple;
-      ctx.strokeStyle = purple;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
+      ctx.save(); ctx.translate(char.x, char.y);
+      ctx.fillStyle = purple; ctx.strokeStyle = purple; ctx.lineCap = "round"; ctx.lineJoin = "round";
 
-      ctx.lineWidth = 10;
-      ctx.beginPath();
+      ctx.lineWidth = 10; ctx.beginPath();
       ctx.moveTo(-34, -2); ctx.quadraticCurveTo(-54, 14, -44, 34);
       ctx.moveTo(34, -2);
       if (isGirl) ctx.quadraticCurveTo(60, -10, 58, -38);
       else ctx.quadraticCurveTo(54, 14, 44, 34);
       ctx.stroke();
 
-      ctx.lineWidth = 12;
-      ctx.beginPath();
+      ctx.lineWidth = 12; ctx.beginPath();
       ctx.moveTo(-15, 32); ctx.quadraticCurveTo(-22, 54, -26, 66);
       ctx.moveTo(15, 32);
       if (isGirl) ctx.quadraticCurveTo(36, 48, 48, 62);
       else ctx.quadraticCurveTo(22, 54, 26, 66);
       ctx.stroke();
 
-      ctx.beginPath();
-      ctx.ellipse(-32, 68, 12, 7.5, -0.1, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.ellipse(-32, 68, 12, 7.5, -0.1, 0, Math.PI * 2);
       if (isGirl) ctx.ellipse(51, 64, 11, 6.5, 0.35, 0, Math.PI * 2);
       else ctx.ellipse(32, 68, 12, 7.5, 0.1, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.beginPath();
-      ctx.ellipse(0, 2, 40, 46, 0, 0, Math.PI * 2);
-      ctx.fill();
-
+      ctx.beginPath(); ctx.ellipse(0, 2, 40, 46, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.ellipse(-14, -8, 9.5, 11.5, 0, 0, Math.PI * 2);
-      ctx.ellipse(14, -8, 9.5, 11.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
+      ctx.beginPath(); ctx.ellipse(-14, -8, 9.5, 11.5, 0, 0, Math.PI * 2); ctx.ellipse(14, -8, 9.5, 11.5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = purple;
-      ctx.beginPath();
-      ctx.arc(-14, -7, 4.8, 0, Math.PI * 2);
-      ctx.arc(14, -7, 4.8, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(-14, -7, 4.8, 0, Math.PI * 2); ctx.arc(14, -7, 4.8, 0, Math.PI * 2); ctx.fill();
 
       if (isGirl) {
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(-22, -13); ctx.lineTo(-30, -18);
-        ctx.moveTo(-19, -18); ctx.lineTo(-24, -25);
-        ctx.moveTo(22, -13); ctx.lineTo(30, -18);
-        ctx.moveTo(19, -18); ctx.lineTo(24, -25);
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2; ctx.beginPath();
+        ctx.moveTo(-22, -13); ctx.lineTo(-30, -18); ctx.moveTo(-19, -18); ctx.lineTo(-24, -25);
+        ctx.moveTo(22, -13); ctx.lineTo(30, -18); ctx.moveTo(19, -18); ctx.lineTo(24, -25);
         ctx.stroke();
-
         ctx.fillStyle = "#f97316";
-        ctx.beginPath();
-        ctx.ellipse(-26, 7, 8.5, 5, 0, 0, Math.PI * 2);
-        ctx.ellipse(26, 7, 8.5, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(0, 10, 15, 0.08 * Math.PI, 0.92 * Math.PI);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.save();
-        ctx.translate(15, -51);
-        ctx.rotate(-0.22);
-        ctx.beginPath();
-        ctx.ellipse(-17, -2, 18, 11, -0.35, 0, Math.PI * 2);
-        ctx.ellipse(17, 2, 18, 11, 0.35, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#fb923c";
-        ctx.beginPath();
-        ctx.roundRect(-7.5, -8.5, 15, 17, 5);
-        ctx.fill();
-        ctx.restore();
+        ctx.beginPath(); ctx.ellipse(-26, 7, 8.5, 5, 0, 0, Math.PI * 2); ctx.ellipse(26, 7, 8.5, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 10, 15, 0.08 * Math.PI, 0.92 * Math.PI); ctx.closePath(); ctx.fill();
+        ctx.save(); ctx.translate(15, -51); ctx.rotate(-0.22);
+        ctx.beginPath(); ctx.ellipse(-17, -2, 18, 11, -0.35, 0, Math.PI * 2); ctx.ellipse(17, 2, 18, 11, 0.35, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.roundRect(-7.5, -8.5, 15, 17, 5); ctx.fill(); ctx.restore();
       } else {
         ctx.fillStyle = "#e11d48";
-        ctx.beginPath();
-        ctx.arc(0, 10, 19, 0.05 * Math.PI, 0.95 * Math.PI);
-        ctx.closePath();
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 10, 19, 0.05 * Math.PI, 0.95 * Math.PI); ctx.closePath(); ctx.fill();
       }
       ctx.restore();
     }
 
-    function point(e) {
-      const rect = canvas.getBoundingClientRect();
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    }
+    function point(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 
     canvas.addEventListener("pointerdown", (e) => {
-      const p = point(e);
-      const dBoy = Math.hypot(p.x - boy.x, p.y - boy.y);
-      const dGirl = Math.hypot(p.x - girl.x, p.y - girl.y);
-      const now = Date.now();
-      if (dBoy < 74 && dBoy <= dGirl) {
-        boy.dragging = true;
-        if (now - boy.lastTap < 280) jump(boy);
-        boy.lastTap = now;
-      } else if (dGirl < 74) {
-        girl.dragging = true;
-        if (now - girl.lastTap < 280) jump(girl);
-        girl.lastTap = now;
-      }
+      if (pausedForUnlock) return;
+      const p = point(e), dBoy = Math.hypot(p.x - boy.x, p.y - boy.y), dGirl = Math.hypot(p.x - girl.x, p.y - girl.y), now = Date.now();
+      if (dBoy < 74 && dBoy <= dGirl) { boy.dragging = true; if (now - boy.lastTap < 280) jump(boy); boy.lastTap = now; }
+      else if (dGirl < 74) { girl.dragging = true; if (now - girl.lastTap < 280) jump(girl); girl.lastTap = now; }
     });
-
     window.addEventListener("pointermove", (e) => {
-      const p = point(e);
-      const pad = 62;
+      if (pausedForUnlock) return;
+      const p = point(e), pad = 62;
       if (boy.dragging) boy.targetX = Math.max(pad, Math.min(viewW - pad, p.x));
       if (girl.dragging) girl.targetX = Math.max(pad, Math.min(viewW - pad, p.x));
     });
     window.addEventListener("pointerup", () => { boy.dragging = false; girl.dragging = false; });
-
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") jump(boy);
       if (e.key === " ") { e.preventDefault(); jump(girl); }
@@ -534,18 +537,16 @@
 
     document.getElementById("jumpBoyBtn").onclick = () => jump(boy);
     document.getElementById("jumpGirlBtn").onclick = () => jump(girl);
-    document.getElementById("soundBtn").onclick = (e) => {
-      soundOn = !soundOn;
-      e.target.textContent = `ხმა: ${soundOn ? "ჩართული" : "გამორთული"}`;
-    };
-    document.getElementById("copyCodeBtn").onclick = (e) => {
-      if (!unlockedCode) return;
-      navigator.clipboard?.writeText(unlockedCode);
-      localStorage.setItem(PROMO_STORAGE_KEY, unlockedCode);
-      e.target.textContent = "✓";
+    document.getElementById("soundBtn").onclick = (e) => { soundOn = !soundOn; e.target.textContent = `ხმა: ${soundOn ? "ჩართული" : "გამორთული"}`; };
+    document.getElementById("bannerCopyBtn").onclick = (e) => copyActivePromo(e.currentTarget);
+    document.getElementById("modalCopyBtn").onclick = (e) => copyActivePromo(e.currentTarget);
+    document.getElementById("continueBtn").onclick = () => {
+      document.getElementById("unlockModal").classList.remove("show");
+      pausedForUnlock = false;
     };
     document.getElementById("resetBtn").onclick = () => {
-      matches = 0; unlockedCode = ""; lastSavedMilestone = 0;
+      matches = 0; unlockedCode = ""; lastSavedMilestone = 0; shownModalMilestone = 0; pausedForUnlock = false;
+      document.getElementById("unlockModal").classList.remove("show");
       bubbles = []; popups = []; sparkles = [];
       setCookie(COOKIE_KEY, JSON.stringify({ matches: 0, bestMatches, code: "" }), 30);
       localStorage.removeItem(PROMO_STORAGE_KEY);
@@ -556,85 +557,68 @@
       const pad = 62;
       c.targetX = Math.max(pad, Math.min(viewW - pad, c.targetX));
       c.x += (c.targetX - c.x) * 0.25;
-      c.vy += 0.62;
-      c.y += c.vy;
+      c.vy += 0.62; c.y += c.vy;
       if (c.y > groundY) { c.y = groundY; c.vy = 0; }
     }
 
     function loop() {
       ctx.clearRect(0, 0, viewW, viewH);
-      stepChar(boy);
-      stepChar(girl);
+      stepChar(boy); stepChar(girl);
 
-      spawnTimer++;
-      if (spawnTimer % 26 === 0 && bubbles.length < 10) spawnBubble();
+      if (!pausedForUnlock) {
+        spawnTimer++;
+        if (spawnTimer % 26 === 0 && bubbles.length < 10) spawnBubble();
 
-      for (let i = bubbles.length - 1; i >= 0; i--) {
-        const b = bubbles[i];
-        b.y += b.vy;
-        b.sway += 0.035;
-        b.x += Math.sin(b.sway) * 0.45;
-        drawGlossyBubble(b);
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const b = bubbles[i];
+          b.y += b.vy; b.sway += 0.035; b.x += Math.sin(b.sway) * 0.45;
+          drawGlossyBubble(b);
 
-        const hitBoy = Math.hypot(b.x - boy.x, b.y - boy.y) < b.r + boy.radius;
-        const hitGirl = Math.hypot(b.x - girl.x, b.y - girl.y) < b.r + girl.radius;
+          const hitBoy = Math.hypot(b.x - boy.x, b.y - boy.y) < b.r + boy.radius;
+          const hitGirl = Math.hypot(b.x - girl.x, b.y - girl.y) < b.r + girl.radius;
 
-        if (hitBoy || hitGirl) {
-          const ok = (hitBoy && b.kind === "crimson") || (hitGirl && b.kind === "yellow");
-          if (ok) {
-            matches += 1;
-            playSoftPop(hitBoy ? 620 : 760, "pop");
-            popups.push({ x: b.x, y: b.y - 8, text: "+1", color: "#eab308", life: 42 });
-          } else {
-            matches = Math.max(0, matches - 1);
-            playSoftPop(240, "minus");
-            popups.push({ x: b.x, y: b.y - 8, text: "-1", color: "#e11d48", life: 36 });
+          if (hitBoy || hitGirl) {
+            const ok = (hitBoy && b.kind === "crimson") || (hitGirl && b.kind === "yellow");
+            if (ok) {
+              matches += 1; playSoftPop(hitBoy ? 620 : 760, "pop");
+              popups.push({ x: b.x, y: b.y - 8, text: "+1", color: "#eab308", life: 42 });
+            } else {
+              matches = Math.max(0, matches - 1); playSoftPop(240, "minus");
+              popups.push({ x: b.x, y: b.y - 8, text: "-1", color: "#e11d48", life: 36 });
+            }
+            for (let k = 0; k < 8; k++) {
+              const a = (Math.PI * 2 * k) / 8;
+              sparkles.push({ x: b.x, y: b.y, vx: Math.cos(a) * 2.4, vy: Math.sin(a) * 2.4, color: b.edge, life: 18 });
+            }
+            bubbles.splice(i, 1); syncUI(); continue;
           }
-          for (let k = 0; k < 8; k++) {
-            const a = (Math.PI * 2 * k) / 8;
-            sparkles.push({ x: b.x, y: b.y, vx: Math.cos(a) * 2.4, vy: Math.sin(a) * 2.4, color: b.edge, life: 18 });
-          }
-          bubbles.splice(i, 1);
-          syncUI();
-          continue;
+          if (b.y - b.r > viewH + 20) bubbles.splice(i, 1);
         }
-        if (b.y - b.r > viewH + 20) bubbles.splice(i, 1);
+      } else {
+        bubbles.forEach(drawGlossyBubble);
       }
 
       for (let i = sparkles.length - 1; i >= 0; i--) {
-        const s = sparkles[i];
-        s.x += s.vx; s.y += s.vy; s.life--;
-        ctx.globalAlpha = Math.max(0, s.life / 18);
-        ctx.fillStyle = s.color;
-        ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = 1;
+        const s = sparkles[i]; s.x += s.vx; s.y += s.vy; s.life--;
+        ctx.globalAlpha = Math.max(0, s.life / 18); ctx.fillStyle = s.color;
+        ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
         if (s.life <= 0) sparkles.splice(i, 1);
       }
 
       for (let i = popups.length - 1; i >= 0; i--) {
-        const p = popups[i];
-        p.y -= 1.25; p.life--;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life / 42);
-        ctx.font = "900 24px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = "#ffffff";
-        ctx.strokeText(p.text, p.x, p.y);
-        ctx.fillStyle = p.color;
-        ctx.fillText(p.text, p.x, p.y);
-        ctx.restore();
+        const p = popups[i]; p.y -= 1.25; p.life--;
+        ctx.save(); ctx.globalAlpha = Math.max(0, p.life / 42);
+        ctx.font = "900 24px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.lineWidth = 4; ctx.strokeStyle = "#ffffff"; ctx.strokeText(p.text, p.x, p.y);
+        ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y); ctx.restore();
         if (p.life <= 0) popups.splice(i, 1);
       }
 
-      drawMascot(boy, false);
-      drawMascot(girl, true);
+      drawMascot(boy, false); drawMascot(girl, true);
       requestAnimationFrame(loop);
     }
 
-    loadCookie();
-    syncUI();
-    loop();
+    loadCookie(); syncUI(); loop();
   </script>
 </body>
 </html>
