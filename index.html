@@ -31,17 +31,16 @@
       overflow-x: hidden;
     }
 
+    /* სტანდარტული ზედა ჰედერი (მხოლოდ ლოგოთი) */
     header {
-      position: fixed;
+      position: sticky;
       top: 0;
-      left: 0;
-      right: 0;
       z-index: 50;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 24px;
-      background: rgba(253, 251, 247, 0.85);
+      padding: 10px 24px;
+      background: rgba(253, 251, 247, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
@@ -52,9 +51,9 @@
       text-decoration: none;
     }
     .header-logo {
-      height: 52px;
+      height: 50px;
       width: auto;
-      max-width: 170px;
+      max-width: 165px;
       object-fit: contain;
       display: block;
       mix-blend-mode: multiply;
@@ -78,7 +77,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 12px 22px;
+      padding: 11px 20px;
       border-radius: 999px;
       border: 0;
       background: linear-gradient(135deg, var(--purple), #8b3dff);
@@ -105,42 +104,22 @@
       color: var(--purple);
     }
 
-    /* 1. პირველი ეკრანი — ვიდეო ინტრო + ავტომატური დაზღვევა (ბუშტები/ლოგო) */
-    .splash-hero {
+    /* 1. ჰედერის ქვეშ სულ ზემოთ აწეული ვიდეო + მთელ ფონზე გადმოყრილი ბუშტები */
+    .hero-stage {
       position: relative;
-      min-height: 100svh;
       width: 100%;
+      padding: 18px 16px 68px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 88px 16px 72px;
+      justify-content: flex-start;
       overflow: hidden;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(249, 115, 22, 0.09), transparent 45%),
+        radial-gradient(circle at 82% 28%, rgba(107, 33, 168, 0.1), transparent 48%),
+        radial-gradient(circle at 50% 85%, rgba(251, 113, 133, 0.09), transparent 50%),
+        var(--bg);
     }
-
-    .intro-video {
-      position: relative;
-      z-index: 2;
-      width: min(920px, 94vw);
-      max-height: 76svh;
-      border-radius: 26px;
-      object-fit: cover;
-      display: block;
-      box-shadow: 0 24px 60px -18px rgba(30, 22, 43, 0.22);
-      background: var(--bg);
-    }
-
-    .fallback-layer {
-      position: absolute;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1;
-    }
-    .splash-hero.is-fallback .intro-video { display: none; }
-    .splash-hero.is-fallback .fallback-layer { display: flex; }
 
     #bubbleCanvas {
       position: absolute;
@@ -150,33 +129,48 @@
       z-index: 1;
       cursor: pointer;
     }
-    .logo-stage {
+
+    .video-frame {
       position: relative;
       z-index: 2;
-      pointer-events: none;
-      animation: floatLogo 5s ease-in-out infinite;
-    }
-    .hero-big-logo {
-      width: min(360px, 76vw);
-      height: auto;
-      max-height: 46vh;
-      object-fit: contain;
-      display: block;
-      mix-blend-mode: multiply;
-    }
-    @keyframes floatLogo {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-10px) scale(1.015); }
+      width: min(980px, 95vw);
+      border-radius: 26px;
+      overflow: hidden;
+      background: #fdfbf7;
+      box-shadow: 0 22px 55px -18px rgba(30, 22, 43, 0.18);
+      border: 1px solid rgba(107, 33, 168, 0.14);
     }
 
+    .intro-video {
+      width: 100%;
+      max-height: 70svh;
+      object-fit: cover;
+      display: block;
+      background: #fdfbf7;
+    }
+
+    .fallback-logo-box {
+      display: none;
+      padding: 48px 20px;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-frame.is-fallback .intro-video { display: none; }
+    .video-frame.is-fallback .fallback-logo-box { display: flex; }
+
+    .hero-big-logo {
+      width: min(320px, 70vw);
+      height: auto;
+      mix-blend-mode: multiply;
+    }
+
+    /* ქვემოთ მიმართული ისარი */
     .scroll-down-btn {
-      position: absolute;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
+      position: relative;
       z-index: 3;
-      width: 52px;
-      height: 52px;
+      margin-top: 22px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       background: #fff;
       border: 1.5px solid var(--line);
@@ -185,26 +179,32 @@
       align-items: center;
       justify-content: center;
       text-decoration: none;
-      box-shadow: 0 12px 30px rgba(30, 22, 43, 0.12);
+      box-shadow: 0 10px 26px rgba(30, 22, 43, 0.1);
       animation: bounceArrow 2.2s infinite;
+      transition: background 0.2s, color 0.2s;
+    }
+    .scroll-down-btn:hover {
+      background: var(--purple);
+      color: #fff;
     }
     .scroll-down-btn svg {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       stroke: currentColor;
       stroke-width: 2.4;
       fill: none;
     }
     @keyframes bounceArrow {
-      0%, 20%, 50%, 80%, 100% { transform: translate(-50%, 0); }
-      40% { transform: translate(-50%, -10px); }
-      60% { transform: translate(-50%, -5px); }
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-8px); }
+      60% { transform: translateY(-4px); }
     }
 
+    /* მთავარი კონტეინერი */
     .wrap {
       max-width: 1160px;
       margin: 0 auto;
-      padding: 40px 20px 80px;
+      padding: 24px 20px 80px;
     }
 
     .section-head { margin-bottom: 22px; }
@@ -226,6 +226,7 @@
       letter-spacing: -0.02em;
     }
 
+    /* B2B მორბენალი სტრიქონი */
     .marquee-box {
       overflow: hidden;
       background: var(--surface);
@@ -347,9 +348,11 @@
 
     @media (max-width: 760px) {
       header { padding: 10px 16px; }
-      .header-logo { height: 44px; max-width: 135px; }
+      .header-logo { height: 42px; max-width: 130px; }
       nav a.nav-item { display: none; }
-      .intro-video { width: 96vw; max-height: 62svh; border-radius: 20px; }
+      .hero-stage { padding: 14px 12px 44px; }
+      .video-frame { width: 96vw; border-radius: 20px; }
+      .intro-video { max-height: 58svh; }
     }
   </style>
 </head>
@@ -367,20 +370,22 @@
     </nav>
   </header>
 
-  <section id="top" class="splash-hero">
-    <video
-      id="introVideo"
-      class="intro-video"
-      src="./intro.mp4?v=1"
-      autoplay
-      muted
-      playsinline
-      preload="auto"
-    ></video>
+  <!-- ჰედერის ქვეშ სულ ზემოთ აწეული ვიდეო + ფონზე გადმოყრილი ბუშტები -->
+  <section id="top" class="hero-stage">
+    <canvas id="bubbleCanvas"></canvas>
 
-    <div class="fallback-layer" aria-hidden="true">
-      <canvas id="bubbleCanvas"></canvas>
-      <div class="logo-stage">
+    <div id="videoFrame" class="video-frame">
+      <video
+        id="introVideo"
+        class="intro-video"
+        src="./intro.mp4?v=2"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+      ></video>
+      <div class="fallback-logo-box">
         <img class="hero-big-logo" src="./logo.png_20261225_072656_0000.svg" alt="Kikoliko" />
       </div>
     </div>
@@ -475,29 +480,20 @@
   </main>
 
   <script>
+    // ვიდეოს შემოწმება
     (function initHeroVideo() {
-      const hero = document.querySelector(".splash-hero");
+      const frame = document.getElementById("videoFrame");
       const video = document.getElementById("introVideo");
-      let fallbackStarted = false;
-
-      function startFallback() {
-        if (fallbackStarted) return;
-        fallbackStarted = true;
-        hero.classList.add("is-fallback");
-        initBubbles();
-      }
-
-      video.addEventListener("error", startFallback);
+      video.addEventListener("error", () => frame.classList.add("is-fallback"));
       video.play().catch(() => {});
       setTimeout(() => {
-        if (video.readyState === 0) startFallback();
-      }, 3500);
+        if (video.readyState === 0) frame.classList.add("is-fallback");
+      }, 4000);
     })();
 
-    function initBubbles() {
+    // ფონზე გადმოყრილი ინტერაქტიული ბუშტები (მუშაობს ვიდეოსთან ერთად)
+    (function initBubbles() {
       const canvas = document.getElementById("bubbleCanvas");
-      if (!canvas || canvas.dataset.ready) return;
-      canvas.dataset.ready = "1";
       const ctx = canvas.getContext("2d");
       const colors = ["#6b21a8", "#8b3dff", "#f97316", "#fb7185", "#facc15"];
       let w = 0, h = 0;
@@ -511,28 +507,38 @@
       window.addEventListener("resize", resize);
       resize();
 
-      const count = window.innerWidth < 700 ? 28 : 48;
+      const count = window.innerWidth < 700 ? 34 : 58;
       for (let i = 0; i < count; i++) {
         bubbles.push({
           x: Math.random() * w,
           y: Math.random() * h,
           r: 6 + Math.random() * 20,
           vx: (Math.random() - 0.5) * 0.9,
-          vy: -0.3 - Math.random() * 0.8,
+          vy: -0.3 - Math.random() * 0.85,
           color: colors[i % colors.length],
-          alpha: 0.28 + Math.random() * 0.55,
+          alpha: 0.3 + Math.random() * 0.55,
           pulse: Math.random() * Math.PI * 2
         });
       }
 
-      canvas.addEventListener("pointermove", (e) => {
+      window.addEventListener("pointermove", (e) => {
         const rect = canvas.getBoundingClientRect();
         pointer.x = e.clientX - rect.left;
         pointer.y = e.clientY - rect.top;
       });
-      canvas.addEventListener("pointerleave", () => {
-        pointer.x = -9999;
-        pointer.y = -9999;
+      canvas.addEventListener("pointerdown", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        bubbles.forEach((b) => {
+          const dx = b.x - cx;
+          const dy = b.y - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 150 && dist > 0) {
+            b.vx += (dx / dist) * 5.5;
+            b.vy += (dy / dist) * 5.5;
+          }
+        });
       });
 
       function tick() {
@@ -542,7 +548,7 @@
           const dx = b.x - pointer.x;
           const dy = b.y - pointer.y;
           const dist = Math.hypot(dx, dy);
-          if (dist < 110 && dist > 0) {
+          if (dist < 115 && dist > 0) {
             b.vx += (dx / dist) * 0.35;
             b.vy += (dy / dist) * 0.35;
           }
@@ -550,6 +556,7 @@
           b.vy = b.vy * 0.985 - 0.008;
           b.x += b.vx;
           b.y += b.vy;
+
           if (b.y < -30) { b.y = h + 30; b.x = Math.random() * w; }
           if (b.x < -30) b.x = w + 30;
           if (b.x > w + 30) b.x = -30;
@@ -564,7 +571,7 @@
         requestAnimationFrame(tick);
       }
       tick();
-    }
+    })();
 
     const CLIENTS = [
       { name: "Brand Nova", delivered: "2 მასკოტი + ანიმატორის ფეხსაცმელი" },
