@@ -13,8 +13,8 @@
       --muted: #645c70;
       --purple: #6b21a8;
       --orange: #f97316;
+      --gold: #eab308;
       --crimson: #e11d48;
-      --yellow: #eab308;
       --line: rgba(107, 33, 168, 0.14);
     }
     * { box-sizing: border-box; }
@@ -29,10 +29,10 @@
       padding: 12px;
     }
     .shell {
-      width: min(860px, 100%);
+      width: min(760px, 100%);
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 26px;
+      border-radius: 28px;
       padding: 16px;
       box-shadow: 0 24px 60px -28px rgba(30, 22, 43, 0.22);
     }
@@ -63,21 +63,6 @@
       font-weight: 800;
       font-size: 13px;
     }
-    .banner {
-      display: none;
-      margin-bottom: 10px;
-      padding: 9px 14px;
-      border-radius: 14px;
-      background: linear-gradient(90deg, var(--purple), var(--orange));
-      color: #fff;
-      font-weight: 800;
-      font-size: 13px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .banner.show { display: flex; }
     .btn {
       border: 0;
       border-radius: 999px;
@@ -89,48 +74,103 @@
       color: #fff;
     }
     .btn.soft { background: #fff3eb; color: var(--orange); }
-    .btn.jump-boy { background: #ffe4e6; color: var(--crimson); flex: 1; min-width: 170px; }
-    .btn.jump-girl { background: #fef9c3; color: #a16207; flex: 1; min-width: 170px; }
+
+    .milestone-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, var(--purple), var(--orange));
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .milestone-banner.show { display: flex; }
+    .apply-link {
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--purple);
+      background: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 10px;
+      background: #f7f4fb;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 12px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e8e0f5;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--purple), var(--orange), var(--gold));
+      transition: width 0.25s ease;
+    }
 
     canvas {
       width: 100%;
-      height: 470px;
+      height: 460px;
       display: block;
-      border-radius: 20px;
+      border-radius: 22px;
       border: 1px solid var(--line);
       background:
-        radial-gradient(circle at 22% 16%, rgba(139, 61, 255, 0.12), transparent 45%),
-        radial-gradient(circle at 80% 22%, rgba(250, 204, 21, 0.14), transparent 45%),
-        radial-gradient(circle at 50% 88%, rgba(251, 113, 133, 0.12), transparent 52%),
-        #fdfbf7;
+        radial-gradient(circle at 20% 18%, rgba(168, 85, 247, 0.14), transparent 44%),
+        radial-gradient(circle at 82% 20%, rgba(250, 204, 21, 0.16), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(251, 113, 133, 0.14), transparent 55%),
+        #fbf8f3;
       touch-action: none;
     }
+
     .jumps {
       margin-top: 10px;
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
     }
-    .footer-row {
+    .jump-boy {
+      flex: 1;
+      min-width: 170px;
+      background: #ffe4e6;
+      color: var(--crimson);
+    }
+    .jump-girl {
+      flex: 1;
+      min-width: 170px;
+      background: #fef9c3;
+      color: #a16207;
+    }
+
+    .footer-note {
       margin-top: 10px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
       justify-content: space-between;
-      font-size: 13px;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
       color: var(--muted);
     }
-    .apply-link {
-      text-decoration: none;
-      font-weight: 800;
-      color: #fff;
-      background: var(--orange);
-      padding: 7px 14px;
-      border-radius: 999px;
-      display: none;
-    }
-    .apply-link.show { display: inline-flex; }
     @media (max-width: 640px) { canvas { height: 410px; } }
   </style>
 </head>
@@ -139,7 +179,7 @@
     <div class="hud">
       <div class="hud-group">
         <a class="back-link" href="./index.html">← საიტზე</a>
-        <span class="pill" id="scorePill">ქულა: 0</span>
+        <span class="pill" id="matchesPill">დამთხვევა: 0</span>
         <span class="pill" id="bestPill">რეკორდი: 0</span>
       </div>
       <div class="hud-group">
@@ -148,162 +188,227 @@
       </div>
     </div>
 
-    <div class="banner" id="promoBanner">
-      <span id="promoText"></span>
+    <div class="milestone-banner" id="milestoneBanner">
+      <span id="milestoneText"></span>
       <div style="display:flex;gap:8px;align-items:center;">
-        <button type="button" class="btn soft" id="copyPromoBtn">კოპირება</button>
-        <a class="apply-link" id="applyBtn" href="./index.html#quote">გამოიყენე ფორმაში →</a>
+        <button type="button" class="btn soft" id="copyCodeBtn" style="padding:6px 12px;font-size:12px;">კოპი</button>
+        <a class="apply-link" href="./index.html#quote">ფორმაში გადატანა →</a>
       </div>
     </div>
 
-    <canvas id="game" width="840" height="470"></canvas>
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="progressLabel">5% ბონუსამდე: 30 დამთხვევა</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <canvas id="game"></canvas>
 
     <div class="jumps">
       <button type="button" class="btn jump-boy" id="jumpBoyBtn">↑ ბიჭის ახტომა (ალისფერი)</button>
       <button type="button" class="btn jump-girl" id="jumpGirlBtn">↑ გოგოს ახტომა (ყვითელი)</button>
     </div>
 
-    <div class="footer-row">
-      <span>30 ბურთი = 5% (KIKO5) • 60 ბურთი = 10% (KIKO10) • სხვა ფერი = -5 ქულა</span>
-      <span id="cookieState"></span>
+    <div class="footer-note">
+      <span>ბიჭი = ალისფერი (+1) • გოგო = ყვითელი (+1) • სხვა ფერი = -1</span>
+      <span id="cookieInfo"></span>
     </div>
   </div>
 
   <script>
-    const COOKIE_NAME = "kikoliko_game_state";
-    const STORAGE_KEY = "kikoliko_unlocked_promo";
+    const COOKIE_KEY = "kikoliko_duo_cookie";
+    const PROMO_STORAGE_KEY = "kikoliko_unlocked_promo";
 
     function setCookie(name, value, days = 30) {
-      const expires = new Date(Date.now() + days * 864e5).toUTCString();
-      document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
+      const exp = new Date(Date.now() + days * 864e5).toUTCString();
+      document.cookie = `${name}=${encodeURIComponent(value)}; expires=${exp}; path=/; SameSite=Lax`;
     }
     function getCookie(name) {
-      const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
-      return match ? decodeURIComponent(match[2]) : "";
+      const m = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+      return m ? decodeURIComponent(m[2]) : "";
     }
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
+    let viewW = 720;
+    let viewH = 460;
+    let groundY = viewH - 96;
 
-    const BUBBLES = [
-      { kind: "crimson", hex: "#e11d48", light: "#fda4af" },
-      { kind: "yellow",  hex: "#eab308", light: "#fef08a" },
-      { kind: "purple",  hex: "#7e22ce", light: "#d8b4fe" },
-      { kind: "orange",  hex: "#f97316", light: "#fdba74" }
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      viewW = Math.max(320, rect.width);
+      viewH = Math.max(320, rect.height);
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      groundY = viewH - 96;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    const BUBBLE_TYPES = [
+      { kind: "crimson", core: "#fda4af", mid: "#fb7185", edge: "#e11d48" },
+      { kind: "yellow",  core: "#fef08a", mid: "#facc15", edge: "#eab308" },
+      { kind: "purple",  core: "#e9d5ff", mid: "#a855f7", edge: "#7e22ce" },
+      { kind: "orange",  core: "#fed7aa", mid: "#fb923c", edge: "#f97316" }
     ];
 
     let soundOn = true;
     let audioCtx = null;
-    function tone(freq, type = "sine", dur = 0.11, vol = 0.1) {
+    function playSoftPop(freq = 540, kind = "pop") {
       if (!soundOn) return;
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        if (kind === "minus") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(290, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.14);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        } else {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.45, now + 0.09);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        }
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur + 0.02);
+        osc.start(now);
+        osc.stop(now + 0.16);
       } catch {}
     }
 
-    const GROUND_Y = canvas.height - 92;
-    let score = 0;
-    let best = 0;
-    let activeCode = "";
-    let spawnTick = 0;
+    let matches = 0;
+    let bestMatches = 0;
+    let unlockedCode = "";
+    let lastSavedMilestone = 0;
+    let spawnTimer = 0;
     let bubbles = [];
-    let floats = [];
-    let bursts = [];
+    let popups = [];
+    let sparkles = [];
 
-    const boy = { x: canvas.width * 0.28, y: GROUND_Y, targetX: canvas.width * 0.28, vy: 0, radius: 46, dragging: false, lastTap: 0 };
-    const girl = { x: canvas.width * 0.72, y: GROUND_Y, targetX: canvas.width * 0.72, vy: 0, radius: 46, dragging: false, lastTap: 0 };
+    const boy = { x: viewW * 0.28, y: groundY, targetX: viewW * 0.28, vy: 0, radius: 44, dragging: false, lastTap: 0 };
+    const girl = { x: viewW * 0.72, y: groundY, targetX: viewW * 0.72, vy: 0, radius: 44, dragging: false, lastTap: 0 };
 
-    function saveCookies() {
-      best = Math.max(best, score);
-      const payload = JSON.stringify({ score, best, code: activeCode });
-      setCookie(COOKIE_NAME, payload, 30);
-      if (activeCode) localStorage.setItem(STORAGE_KEY, activeCode);
-      document.getElementById("cookieState").textContent = activeCode ? `Cookie: ${activeCode}` : "";
+    function saveToCookieWithVibration(milestone) {
+      bestMatches = Math.max(bestMatches, matches);
+      setCookie(COOKIE_KEY, JSON.stringify({ matches, bestMatches, code: unlockedCode }), 30);
+      if (unlockedCode) localStorage.setItem(PROMO_STORAGE_KEY, unlockedCode);
+      document.getElementById("cookieInfo").textContent = unlockedCode ? `Cookie შენახულია: ${unlockedCode}` : "";
+      if (milestone && milestone > lastSavedMilestone) {
+        lastSavedMilestone = milestone;
+        try { navigator.vibrate?.(120); } catch {}
+      }
     }
 
-    function loadCookies() {
-      const raw = getCookie(COOKIE_NAME);
+    function loadCookie() {
+      const raw = getCookie(COOKIE_KEY);
       if (!raw) return;
       try {
-        const data = JSON.parse(raw);
-        score = Number(data.score) || 0;
-        best = Number(data.best) || 0;
-        activeCode = data.code || "";
+        const d = JSON.parse(raw);
+        matches = Math.max(0, Number(d.matches) || 0);
+        bestMatches = Math.max(0, Number(d.bestMatches) || 0);
+        unlockedCode = d.code || "";
+        if (matches >= 60) lastSavedMilestone = 60;
+        else if (matches >= 30) lastSavedMilestone = 30;
       } catch {}
     }
 
-    function syncHUD() {
-      document.getElementById("scorePill").textContent = `ქულა: ${score}`;
-      document.getElementById("bestPill").textContent = `რეკორდი: ${best}`;
+    function syncUI() {
+      bestMatches = Math.max(bestMatches, matches);
+      document.getElementById("matchesPill").textContent = `დამთხვევა: ${matches}`;
+      document.getElementById("bestPill").textContent = `რეკორდი: ${bestMatches}`;
 
-      const banner = document.getElementById("promoBanner");
-      const text = document.getElementById("promoText");
-      const applyBtn = document.getElementById("applyBtn");
+      const banner = document.getElementById("milestoneBanner");
+      const mText = document.getElementById("milestoneText");
+      const fill = document.getElementById("progressFill");
+      const label = document.getElementById("progressLabel");
+      const pctEl = document.getElementById("progressPct");
 
-      if (score >= 600) activeCode = "KIKO10";
-      else if (score >= 300) activeCode = activeCode === "KIKO10" ? "KIKO10" : "KIKO5";
-
-      if (activeCode === "KIKO10") {
+      let milestoneToSave = 0;
+      if (matches >= 60) {
+        unlockedCode = "KIKO10";
+        milestoneToSave = 60;
         banner.classList.add("show");
-        text.textContent = "10% Welcome ბონუსი გახსნილია! (KIKO10)";
-        applyBtn.classList.add("show");
-      } else if (activeCode === "KIKO5") {
+        mText.textContent = "10% Welcome ბონუსი გახსნილია! კოდი: KIKO10";
+      } else if (matches >= 30) {
+        if (!unlockedCode) unlockedCode = "KIKO5";
+        milestoneToSave = 30;
         banner.classList.add("show");
-        text.textContent = "5% ბონუსი გახსნილია! (KIKO5)";
-        applyBtn.classList.add("show");
+        mText.textContent = "5% ბონუსი გახსნილია! კოდი: KIKO5";
       } else {
         banner.classList.remove("show");
-        applyBtn.classList.remove("show");
       }
-      saveCookies();
+
+      const target = matches >= 30 ? 60 : 30;
+      const base = matches >= 30 ? 30 : 0;
+      const pct = Math.min(100, Math.max(0, Math.round(((matches - base) / (target - base)) * 100)));
+      fill.style.width = `${pct}%`;
+      pctEl.textContent = `${pct}%`;
+      label.textContent = matches >= 60
+        ? "მაქსიმალური ბონუსი (10%) მიღწეულია!"
+        : matches >= 30
+          ? `10% Welcome ბონუსამდე: ${60 - matches} დამთხვევა`
+          : `5% ბონუსამდე: ${30 - matches} დამთხვევა`;
+
+      if (milestoneToSave > lastSavedMilestone) {
+        saveToCookieWithVibration(milestoneToSave);
+      } else {
+        setCookie(COOKIE_KEY, JSON.stringify({ matches, bestMatches, code: unlockedCode }), 30);
+        if (unlockedCode) localStorage.setItem(PROMO_STORAGE_KEY, unlockedCode);
+        document.getElementById("cookieInfo").textContent = unlockedCode ? `Cookie: ${unlockedCode}` : "";
+      }
     }
 
     function jump(char) {
-      if (char.y >= GROUND_Y - 2) {
-        char.vy = -12.5;
-        tone(char === boy ? 430 : 560, "triangle", 0.1, 0.08);
+      if (char.y >= groundY - 2) {
+        char.vy = -11.5;
+        playSoftPop(char === boy ? 460 : 590, "pop");
       }
     }
 
     function spawnBubble() {
-      const b = BUBBLES[Math.floor(Math.random() * BUBBLES.length)];
-      const r = 16 + Math.random() * 14;
+      const t = BUBBLE_TYPES[Math.floor(Math.random() * BUBBLE_TYPES.length)];
+      const r = 18 + Math.random() * 12;
       bubbles.push({
-        x: 42 + Math.random() * (canvas.width - 84),
+        x: 42 + Math.random() * Math.max(80, viewW - 84),
         y: -r - 12,
         r,
-        vy: 2.5 + Math.random() * 1.9,
+        vy: 2.1 + Math.random() * 1.4,
         sway: Math.random() * Math.PI * 2,
-        kind: b.kind,
-        hex: b.hex,
-        light: b.light
+        ...t
       });
     }
 
-    function drawBubble(b) {
+    function drawGlossyBubble(b) {
       ctx.save();
-      const grad = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.1, b.x, b.y, b.r);
-      grad.addColorStop(0, "#ffffff");
-      grad.addColorStop(0.32, b.light);
-      grad.addColorStop(1, b.hex);
+      const g = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.08, b.x, b.y, b.r);
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(0.28, b.core);
+      g.addColorStop(0.7, b.mid);
+      g.addColorStop(1, b.edge);
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fillStyle = grad;
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(255,255,255,0.72)";
+      ctx.beginPath();
+      ctx.ellipse(b.x - b.r * 0.32, b.y - b.r * 0.32, b.r * 0.2, b.r * 0.11, -0.6, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
-    function drawCleanMascot(char, isGirl) {
+    function drawMascot(char, isGirl) {
       const purple = "#531b84";
       ctx.save();
       ctx.translate(char.x, char.y);
@@ -312,86 +417,81 @@
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      // ხელები
-      ctx.lineWidth = 11;
+      ctx.lineWidth = 10;
       ctx.beginPath();
-      ctx.moveTo(-36, -2); ctx.quadraticCurveTo(-56, 14, -46, 36);
-      ctx.moveTo(36, -2);
-      if (isGirl) ctx.quadraticCurveTo(64, -10, 62, -40);
-      else ctx.quadraticCurveTo(56, 14, 46, 36);
+      ctx.moveTo(-34, -2); ctx.quadraticCurveTo(-54, 14, -44, 34);
+      ctx.moveTo(34, -2);
+      if (isGirl) ctx.quadraticCurveTo(60, -10, 58, -38);
+      else ctx.quadraticCurveTo(54, 14, 44, 34);
       ctx.stroke();
 
-      // ფეხები
-      ctx.lineWidth = 13;
+      ctx.lineWidth = 12;
       ctx.beginPath();
-      ctx.moveTo(-16, 34); ctx.quadraticCurveTo(-24, 58, -28, 70);
-      ctx.moveTo(16, 34);
-      if (isGirl) ctx.quadraticCurveTo(38, 52, 50, 66);
-      else ctx.quadraticCurveTo(24, 58, 28, 70);
+      ctx.moveTo(-15, 32); ctx.quadraticCurveTo(-22, 54, -26, 66);
+      ctx.moveTo(15, 32);
+      if (isGirl) ctx.quadraticCurveTo(36, 48, 48, 62);
+      else ctx.quadraticCurveTo(22, 54, 26, 66);
       ctx.stroke();
 
-      // ტერფები
       ctx.beginPath();
-      ctx.ellipse(-34, 72, 13, 8, -0.1, 0, Math.PI * 2);
-      if (isGirl) ctx.ellipse(53, 68, 12, 7, 0.35, 0, Math.PI * 2);
-      else ctx.ellipse(34, 72, 13, 8, 0.1, 0, Math.PI * 2);
+      ctx.ellipse(-32, 68, 12, 7.5, -0.1, 0, Math.PI * 2);
+      if (isGirl) ctx.ellipse(51, 64, 11, 6.5, 0.35, 0, Math.PI * 2);
+      else ctx.ellipse(32, 68, 12, 7.5, 0.1, 0, Math.PI * 2);
       ctx.fill();
 
-      // სხეული
       ctx.beginPath();
-      ctx.ellipse(0, 2, 43, 49, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 2, 40, 46, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // თვალები
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.ellipse(-15, -9, 10, 12, 0, 0, Math.PI * 2);
-      ctx.ellipse(15, -9, 10, 12, 0, 0, Math.PI * 2);
+      ctx.ellipse(-14, -8, 9.5, 11.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(14, -8, 9.5, 11.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = purple;
       ctx.beginPath();
-      ctx.arc(-15, -8, 5.2, 0, Math.PI * 2);
-      ctx.arc(15, -8, 5.2, 0, Math.PI * 2);
+      ctx.arc(-14, -7, 4.8, 0, Math.PI * 2);
+      ctx.arc(14, -7, 4.8, 0, Math.PI * 2);
       ctx.fill();
 
       if (isGirl) {
         ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(-24, -14); ctx.lineTo(-32, -19);
-        ctx.moveTo(-21, -19); ctx.lineTo(-26, -26);
-        ctx.moveTo(24, -14); ctx.lineTo(32, -19);
-        ctx.moveTo(21, -19); ctx.lineTo(26, -26);
+        ctx.moveTo(-22, -13); ctx.lineTo(-30, -18);
+        ctx.moveTo(-19, -18); ctx.lineTo(-24, -25);
+        ctx.moveTo(22, -13); ctx.lineTo(30, -18);
+        ctx.moveTo(19, -18); ctx.lineTo(24, -25);
         ctx.stroke();
 
         ctx.fillStyle = "#f97316";
         ctx.beginPath();
-        ctx.ellipse(-28, 7, 9, 5.5, 0, 0, Math.PI * 2);
-        ctx.ellipse(28, 7, 9, 5.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(-26, 7, 8.5, 5, 0, 0, Math.PI * 2);
+        ctx.ellipse(26, 7, 8.5, 5, 0, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.beginPath();
-        ctx.arc(0, 11, 16, 0.08 * Math.PI, 0.92 * Math.PI);
+        ctx.arc(0, 10, 15, 0.08 * Math.PI, 0.92 * Math.PI);
         ctx.closePath();
         ctx.fill();
 
         ctx.save();
-        ctx.translate(16, -54);
+        ctx.translate(15, -51);
         ctx.rotate(-0.22);
         ctx.beginPath();
-        ctx.ellipse(-18, -2, 19, 12, -0.35, 0, Math.PI * 2);
-        ctx.ellipse(18, 2, 19, 12, 0.35, 0, Math.PI * 2);
+        ctx.ellipse(-17, -2, 18, 11, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(17, 2, 18, 11, 0.35, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#fb923c";
         ctx.beginPath();
-        ctx.roundRect(-8, -9, 16, 18, 5);
+        ctx.roundRect(-7.5, -8.5, 15, 17, 5);
         ctx.fill();
         ctx.restore();
       } else {
         ctx.fillStyle = "#e11d48";
         ctx.beginPath();
-        ctx.arc(0, 10, 21, 0.05 * Math.PI, 0.95 * Math.PI);
+        ctx.arc(0, 10, 19, 0.05 * Math.PI, 0.95 * Math.PI);
         ctx.closePath();
         ctx.fill();
       }
@@ -400,10 +500,7 @@
 
     function point(e) {
       const rect = canvas.getBoundingClientRect();
-      return {
-        x: (e.clientX - rect.left) * (canvas.width / rect.width),
-        y: (e.clientY - rect.top) * (canvas.height / rect.height)
-      };
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     }
 
     canvas.addEventListener("pointerdown", (e) => {
@@ -411,11 +508,11 @@
       const dBoy = Math.hypot(p.x - boy.x, p.y - boy.y);
       const dGirl = Math.hypot(p.x - girl.x, p.y - girl.y);
       const now = Date.now();
-      if (dBoy < 78 && dBoy <= dGirl) {
+      if (dBoy < 74 && dBoy <= dGirl) {
         boy.dragging = true;
         if (now - boy.lastTap < 280) jump(boy);
         boy.lastTap = now;
-      } else if (dGirl < 78) {
+      } else if (dGirl < 74) {
         girl.dragging = true;
         if (now - girl.lastTap < 280) jump(girl);
         girl.lastTap = now;
@@ -424,15 +521,15 @@
 
     window.addEventListener("pointermove", (e) => {
       const p = point(e);
-      const pad = 64;
-      if (boy.dragging) boy.targetX = Math.max(pad, Math.min(canvas.width - pad, p.x));
-      if (girl.dragging) girl.targetX = Math.max(pad, Math.min(canvas.width - pad, p.x));
+      const pad = 62;
+      if (boy.dragging) boy.targetX = Math.max(pad, Math.min(viewW - pad, p.x));
+      if (girl.dragging) girl.targetX = Math.max(pad, Math.min(viewW - pad, p.x));
     });
     window.addEventListener("pointerup", () => { boy.dragging = false; girl.dragging = false; });
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") jump(boy);
-      if (e.key === " " || e.key === "ArrowDown") jump(girl);
+      if (e.key === " ") { e.preventDefault(); jump(girl); }
     });
 
     document.getElementById("jumpBoyBtn").onclick = () => jump(boy);
@@ -441,95 +538,102 @@
       soundOn = !soundOn;
       e.target.textContent = `ხმა: ${soundOn ? "ჩართული" : "გამორთული"}`;
     };
-    document.getElementById("copyPromoBtn").onclick = (e) => {
-      if (!activeCode) return;
-      navigator.clipboard?.writeText(activeCode);
-      localStorage.setItem(STORAGE_KEY, activeCode);
-      e.target.textContent = "✓ დაკოპირდა";
+    document.getElementById("copyCodeBtn").onclick = (e) => {
+      if (!unlockedCode) return;
+      navigator.clipboard?.writeText(unlockedCode);
+      localStorage.setItem(PROMO_STORAGE_KEY, unlockedCode);
+      e.target.textContent = "✓";
     };
     document.getElementById("resetBtn").onclick = () => {
-      score = 0; activeCode = ""; bubbles = []; floats = []; bursts = [];
-      setCookie(COOKIE_NAME, JSON.stringify({ score: 0, best, code: "" }), 30);
-      localStorage.removeItem(STORAGE_KEY);
-      syncHUD();
+      matches = 0; unlockedCode = ""; lastSavedMilestone = 0;
+      bubbles = []; popups = []; sparkles = [];
+      setCookie(COOKIE_KEY, JSON.stringify({ matches: 0, bestMatches, code: "" }), 30);
+      localStorage.removeItem(PROMO_STORAGE_KEY);
+      syncUI();
     };
 
     function stepChar(c) {
-      c.x += (c.targetX - c.x) * 0.28;
-      c.vy += 0.65;
+      const pad = 62;
+      c.targetX = Math.max(pad, Math.min(viewW - pad, c.targetX));
+      c.x += (c.targetX - c.x) * 0.25;
+      c.vy += 0.62;
       c.y += c.vy;
-      if (c.y > GROUND_Y) { c.y = GROUND_Y; c.vy = 0; }
+      if (c.y > groundY) { c.y = groundY; c.vy = 0; }
     }
 
     function loop() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, viewW, viewH);
       stepChar(boy);
       stepChar(girl);
 
-      spawnTick++;
-      if (spawnTick % 24 === 0) spawnBubble();
+      spawnTimer++;
+      if (spawnTimer % 26 === 0 && bubbles.length < 10) spawnBubble();
 
       for (let i = bubbles.length - 1; i >= 0; i--) {
         const b = bubbles[i];
         b.y += b.vy;
-        b.sway += 0.04;
-        b.x += Math.sin(b.sway) * 0.5;
-        drawBubble(b);
+        b.sway += 0.035;
+        b.x += Math.sin(b.sway) * 0.45;
+        drawGlossyBubble(b);
 
         const hitBoy = Math.hypot(b.x - boy.x, b.y - boy.y) < b.r + boy.radius;
         const hitGirl = Math.hypot(b.x - girl.x, b.y - girl.y) < b.r + girl.radius;
 
         if (hitBoy || hitGirl) {
-          const rightMatch = (hitBoy && b.kind === "crimson") || (hitGirl && b.kind === "yellow");
-          if (rightMatch) {
-            score += 10;
-            tone(hitBoy ? 640 : 760, "triangle", 0.11, 0.1);
-            floats.push({ x: b.x, y: b.y, text: "+10", color: "#16a34a", life: 36 });
+          const ok = (hitBoy && b.kind === "crimson") || (hitGirl && b.kind === "yellow");
+          if (ok) {
+            matches += 1;
+            playSoftPop(hitBoy ? 620 : 760, "pop");
+            popups.push({ x: b.x, y: b.y - 8, text: "+1", color: "#eab308", life: 42 });
           } else {
-            score = Math.max(0, score - 5);
-            tone(220, "sawtooth", 0.14, 0.07);
-            floats.push({ x: b.x, y: b.y, text: "-5", color: "#e11d48", life: 36 });
+            matches = Math.max(0, matches - 1);
+            playSoftPop(240, "minus");
+            popups.push({ x: b.x, y: b.y - 8, text: "-1", color: "#e11d48", life: 36 });
           }
-          for (let k = 0; k < 7; k++) {
-            const a = (Math.PI * 2 * k) / 7;
-            bursts.push({ x: b.x, y: b.y, vx: Math.cos(a) * 2.6, vy: Math.sin(a) * 2.6, color: b.hex, life: 16 });
+          for (let k = 0; k < 8; k++) {
+            const a = (Math.PI * 2 * k) / 8;
+            sparkles.push({ x: b.x, y: b.y, vx: Math.cos(a) * 2.4, vy: Math.sin(a) * 2.4, color: b.edge, life: 18 });
           }
           bubbles.splice(i, 1);
-          syncHUD();
+          syncUI();
           continue;
         }
-        if (b.y - b.r > canvas.height) bubbles.splice(i, 1);
+        if (b.y - b.r > viewH + 20) bubbles.splice(i, 1);
       }
 
-      for (let i = bursts.length - 1; i >= 0; i--) {
-        const pt = bursts[i];
-        pt.x += pt.vx; pt.y += pt.vy; pt.life--;
-        ctx.globalAlpha = Math.max(0, pt.life / 16);
-        ctx.fillStyle = pt.color;
-        ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); ctx.fill();
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const s = sparkles[i];
+        s.x += s.vx; s.y += s.vy; s.life--;
+        ctx.globalAlpha = Math.max(0, s.life / 18);
+        ctx.fillStyle = s.color;
+        ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, Math.PI * 2); ctx.fill();
         ctx.globalAlpha = 1;
-        if (pt.life <= 0) bursts.splice(i, 1);
+        if (s.life <= 0) sparkles.splice(i, 1);
       }
 
-      for (let i = floats.length - 1; i >= 0; i--) {
-        const f = floats[i];
-        f.y -= 1.1; f.life--;
-        ctx.globalAlpha = Math.max(0, f.life / 36);
-        ctx.font = "800 18px system-ui, sans-serif";
-        ctx.fillStyle = f.color;
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const p = popups[i];
+        p.y -= 1.25; p.life--;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / 42);
+        ctx.font = "900 24px system-ui, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(f.text, f.x, f.y);
-        ctx.globalAlpha = 1;
-        if (f.life <= 0) floats.splice(i, 1);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#ffffff";
+        ctx.strokeText(p.text, p.x, p.y);
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.text, p.x, p.y);
+        ctx.restore();
+        if (p.life <= 0) popups.splice(i, 1);
       }
 
-      drawCleanMascot(boy, false);
-      drawCleanMascot(girl, true);
+      drawMascot(boy, false);
+      drawMascot(girl, true);
       requestAnimationFrame(loop);
     }
 
-    loadCookies();
-    syncHUD();
+    loadCookie();
+    syncUI();
     loop();
   </script>
 </body>
