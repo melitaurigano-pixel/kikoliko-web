@@ -108,7 +108,7 @@
       color: var(--purple);
     }
 
-    /* პირველი ეკრანი: ანიმაცია + ბუშტების ფონი + თამაშის ბანერი + ჩასასქროლი ისარი */
+    /* პირველი ეკრანი */
     .hero-stage {
       position: relative;
       min-height: calc(100svh - 72px);
@@ -171,7 +171,6 @@
     }
     .fallback-logo.is-visible { opacity: 1; }
 
-    /* მინი-თამაშის ამომხტომი ბარათი */
     .game-cta-card {
       position: relative;
       z-index: 3;
@@ -206,7 +205,6 @@
       color: var(--muted);
     }
 
-    /* ქვემოთ ჩასასქროლი ისარი */
     .scroll-down-btn {
       position: relative;
       z-index: 3;
@@ -266,29 +264,112 @@
       letter-spacing: -0.02em;
     }
 
-    .marquee-box {
-      overflow: hidden;
+    /* პარტნიორების / კლიენტების ბლოკი + ლოგოების კარუსელი */
+    .clients-panel {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 18px 0;
+      border-radius: 24px;
+      padding: 22px;
       margin-bottom: 54px;
-      box-shadow: 0 10px 30px -15px rgba(30, 22, 43, 0.08);
+      box-shadow: 0 12px 32px -18px rgba(30, 22, 43, 0.1);
+    }
+    .clients-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .clients-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--purple);
+      background: var(--soft-purple);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .logo-marquee {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      padding: 8px 0 14px;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    }
+    .logo-track {
+      display: flex;
+      width: max-content;
+      animation: scrollLogos 46s linear infinite;
+      will-change: transform;
+    }
+    .logo-marquee:hover .logo-track,
+    .logo-marquee:focus-within .logo-track {
+      animation-play-state: paused;
+    }
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-right: 14px;
+      flex-shrink: 0;
+    }
+    .logo-tile {
+      flex: 0 0 auto;
+      width: 176px;
+      height: 84px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px -12px rgba(30, 22, 43, 0.16);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .logo-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(107, 33, 168, 0.32);
+    }
+    .logo-tile img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+    }
+    @keyframes scrollLogos {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .marquee-box {
+      overflow: hidden;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px 0;
+      margin-top: 10px;
     }
     .marquee-track {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       width: max-content;
       animation: scrollX 28s linear infinite;
     }
     .marquee-box:hover .marquee-track { animation-play-state: paused; }
     .brand-chip {
       border: 1px solid var(--line);
-      background: var(--bg);
+      background: var(--surface);
       color: var(--ink);
-      padding: 10px 18px;
+      padding: 8px 16px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -385,11 +466,18 @@
       display: none;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      .logo-track, .marquee-track, .scroll-down-btn { animation: none; }
+      html { scroll-behavior: auto; }
+    }
+
     @media (max-width: 760px) {
       header { padding: 10px 16px; }
       .header-logo { height: 42px; max-width: 130px; }
       nav a.nav-item { display: none; }
       .intro-video { max-height: 46svh; }
+      .clients-panel { padding: 16px; }
+      .logo-tile { width: 142px; height: 72px; padding: 10px 12px; border-radius: 14px; }
     }
   </style>
 </head>
@@ -440,11 +528,25 @@
   </section>
 
   <main id="main-content" class="wrap">
-    <section class="marquee-box" id="clients">
-      <div class="marquee-track" id="marqueeTrack"></div>
-      <p id="clientDetail" style="margin:12px 22px 0;font-size:14px;color:var(--muted);">
-        დააჭირეთ ბრენდს — ნახავთ, რა მივაწოდეთ.
-      </p>
+    <section class="clients-panel" id="clients" aria-label="პარტნიორები და კლიენტები">
+      <div class="clients-top">
+        <span class="clients-label">B2B პარტნიორები &amp; კლიენტები</span>
+        <span style="font-size:13px;color:var(--muted);">გაჩერება კურსორით / შეხებით</span>
+      </div>
+
+      <div class="logo-marquee">
+        <div class="logo-track" id="logoTrack">
+          <div class="logo-group" id="logoGroupA"></div>
+          <div class="logo-group" id="logoGroupB" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="marquee-box">
+        <div class="marquee-track" id="marqueeTrack"></div>
+        <p id="clientDetail" style="margin:10px 18px 2px;font-size:13px;color:var(--muted);">
+          დააჭირეთ ბრენდს — ნახავთ, რა მივაწოდეთ.
+        </p>
+      </div>
     </section>
 
     <section id="process" style="margin-bottom:56px;">
@@ -604,6 +706,35 @@
         requestAnimationFrame(tick);
       }
       tick();
+    })();
+
+    (function initClientLogosCarousel() {
+      // ფოლდერში გადატანის შემდეგ შეცვალე "./clients-logos/"-ზე
+      const LOGO_BASE_PATH = "./";
+      const TOTAL_LOGOS = 29;
+      const groupA = document.getElementById("logoGroupA");
+      const groupB = document.getElementById("logoGroupB");
+
+      function buildTile(index, isClone) {
+        const tile = document.createElement("div");
+        tile.className = "logo-tile";
+
+        const img = document.createElement("img");
+        img.src = `${LOGO_BASE_PATH}${index}.png`;
+        img.alt = isClone ? "" : `კლიენტის ლოგო #${index}`;
+        img.loading = "eager";
+        img.decoding = "async";
+        img.draggable = false;
+        img.onerror = () => tile.remove();
+
+        tile.appendChild(img);
+        return tile;
+      }
+
+      for (let i = 1; i <= TOTAL_LOGOS; i++) {
+        groupA.appendChild(buildTile(i, false));
+        groupB.appendChild(buildTile(i, true));
+      }
     })();
 
     const CLIENTS = [
